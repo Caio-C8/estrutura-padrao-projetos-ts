@@ -1,6 +1,6 @@
 # Contratos compartilhados
 
-Este diretório documenta a evolução do package `@repo/contracts`, localizado em
+Este diretório documenta o funcionamento do package `@repo/contracts`, localizado em
 `packages/contracts`. Ele é a fonte de verdade para contratos que atravessam
 processos ou camadas do monorepo.
 
@@ -31,9 +31,23 @@ quando sua semântica estiver definida.
 O exemplo completo que validou essa arquitetura permanece disponível na tag
 `exemplo-produto-v1.0.0`, sem fazer parte da API pública atual.
 
-Os documentos deste diretório descrevem tanto as decisões aprovadas quanto o
-plano para construir a camada de validação. Exemplos marcados como conceituais
-não representam necessariamente código já implementado.
+Os documentos deste diretório descrevem o estado e as regras da camada de
+validação. Exemplos marcados como conceituais não representam necessariamente
+código já implementado. Objetivos futuros ficam em
+[planejamento](../planning/README.md).
+
+## Baseline entregue
+
+- `@repo/contracts` é um package privado com API pública em `src/index.ts`,
+  configuração compartilhada de TypeScript e ESLint e scripts de lint, tipos e
+  testes.
+- Web e API o consomem por `workspace:*`; o Next.js o transpila. O package não
+  depende de `@repo/database` nem de código exclusivo do servidor.
+- Contratos genéricos de resposta, erro e paginação e tipos do health check são
+  compartilhados. Os contratos genéricos e a API pública possuem testes.
+- Contratos de domínio são criados pelo projeto derivado quando houver semântica
+  definida. Uma capacidade documentada não passa a fazer parte do baseline
+  antes de ser implementada e verificada.
 
 ## Por onde começar
 
@@ -46,7 +60,7 @@ não representam necessariamente código já implementado.
 | Definir testes                               | [Testes](./testing.md)                                      |
 | Limitar custo de requests e responses        | [Performance](../performance/contracts-and-integrations.md) |
 | Consultar implementações conceituais         | [Exemplos](./examples.md)                                   |
-| Consultar o baseline ou registrar objetivos  | [Roadmap](./roadmap.md)                                     |
+| Registrar uma nova capacidade                | [Planejamento](../planning/README.md)                       |
 | Verificar APIs e decisões em fontes oficiais | [Referências](./references.md)                              |
 
 ## Vocabulário

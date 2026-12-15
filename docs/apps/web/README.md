@@ -58,8 +58,7 @@ esse template.
 
 | Assunto                                       | Documento                                                                   |
 | --------------------------------------------- | --------------------------------------------------------------------------- |
-| Entregas e critérios de aceite                | [Roadmap](./roadmap.md)                                                     |
-| Estado operacional                            | [Handoff](./handoff.md)                                                     |
+| Planejar uma nova entrega                     | [Planejamento](../../planning/README.md)                                    |
 | Organização, renderização e estado            | [Arquitetura](./architecture.md)                                            |
 | Rotas, layouts, metadata e estados de página  | [Páginas e rotas](./pages-and-routing.md)                                   |
 | Componentização e design system               | [Componentes e design system](./components-and-design-system.md)            |
@@ -82,3 +81,10 @@ esse template.
 
 Quando uma decisão afetar API, contratos ou comportamento entre aplicações,
 registre-a também em [Integrações](../../integrations/README.md).
+
+## Antes da primeira feature
+
+Confirme os contratos e endpoints reais, defina acesso, estados e comportamento
+de erro e registre uma entrega concreta conforme o guia de planejamento. Adote
+bibliotecas adicionais apenas quando o fluxo justificar. Valide a UI e a
+integração conforme [testes e workflow](./testing-and-workflow.md).

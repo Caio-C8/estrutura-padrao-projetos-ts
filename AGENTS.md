@@ -1,139 +1,47 @@
 # Instruções para agentes
 
-## Escopo geral
+## Antes de alterar
 
-- Inspecione a estrutura e os usos existentes antes de alterar código.
-- Preserve mudanças do usuário que não pertençam à tarefa.
-- Faça mudanças pequenas, verificáveis e compatíveis com a arquitetura.
-- Não altere contratos externos silenciosamente.
-- Explique decisões arquiteturais e trade-offs relevantes.
-- Quando a semântica de um campo não puder ser inferida com segurança, pergunte
-  antes de decidir.
+- Inspecione o código, a configuração e os usos existentes da área afetada.
+- Preserve mudanças do usuário fora da tarefa; faça alterações pequenas e verificáveis.
+- Diferencie o que está implementado do padrão documentado. Não invente semântica de campos, contratos, políticas de segurança ou requisitos de produto. Pergunte quando uma dessas decisões não puder ser inferida com segurança.
+- Confirme APIs e recomendações na documentação oficial das versões usadas. Para afirmações incertas, consulte fonte confiável e forneça o link.
+- Explique decisões arquiteturais e trade-offs relevantes. Não altere contratos externos silenciosamente.
+- Compare propostas com a arquitetura e as versões atuais. Quando houver risco ou complexidade desnecessária, explique o impacto e proponha uma alternativa; peça decisão quando mudar comportamento externo, segurança, custo relevante ou escopo.
 
-## Fontes
+## Onde começar
 
-- Confirme APIs e recomendações nas documentações oficiais das versões usadas.
-- Quando houver incerteza, pesquise uma fonte confiável e forneça o link.
-- Use issues, discussões e comunidade apenas como evidência secundária.
+Leia o índice da área e somente os capítulos relacionados à tarefa.
 
-## Análise crítica
+| Tarefa                                                                                    | Entrada e regras adicionais                                                                                           |
+| ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Arquitetura, ambientes ou novos apps                                                      | [docs/README.md](docs/README.md)                                                                                      |
+| Planejamento, roadmap ou task                                                             | [docs/planning/README.md](docs/planning/README.md)                                                                    |
+| Passagem entre agentes                                                                    | [docs/agents/workflow.md](docs/agents/workflow.md)                                                                    |
+| Branches e commits                                                                        | [CONTRIBUTING.md](CONTRIBUTING.md) e [skill de versionamento](.agents/skills/versionar-git/SKILL.md)                  |
+| Contratos ou consumidores de contratos                                                    | [docs/contracts/README.md](docs/contracts/README.md)                                                                  |
+| API                                                                                       | [apps/api/AGENTS.md](apps/api/AGENTS.md) e [docs/apps/api/README.md](docs/apps/api/README.md)                         |
+| Web                                                                                       | [apps/web/AGENTS.md](apps/web/AGENTS.md) e [docs/apps/web/README.md](docs/apps/web/README.md)                         |
+| Schema, migration ou cliente do banco                                                     | `packages/database/`, [arquitetura](docs/architecture.md) e [performance de banco](docs/performance/database.md)      |
+| CI, build ou dependências                                                                 | `.github/workflows/`, `package.json`, `pnpm-lock.yaml` e [operação e build](docs/performance/operations-and-build.md) |
+| Chamadas Web → API, autenticação, responses ou cache remoto                               | [docs/integrations/web-api/README.md](docs/integrations/web-api/README.md)                                            |
+| Caminhos críticos, banco, listagens, upload, cache, concorrência, build ou infraestrutura | [docs/performance/README.md](docs/performance/README.md) e o capítulo da camada                                       |
+| Banco e deploy                                                                            | [docs/architecture.md](docs/architecture.md) e [docs/environments.md](docs/environments.md)                           |
 
-- Trate o pedido do usuário como o objetivo a ser alcançado, não como prova de
-  que a solução sugerida é a melhor implementação.
-- Compare decisões propostas com o código existente, a arquitetura documentada,
-  as versões instaladas e as recomendações oficiais aplicáveis.
-- Quando uma decisão parecer inconsistente, desnecessariamente complexa,
-  insegura ou contrária às práticas recomendadas, explique antes de adotá-la:
-  identifique o problema, apresente evidências, descreva os impactos e recomende
-  uma alternativa.
-- Não bloqueie o trabalho por preferência pessoal ou diferença apenas estética.
-  Se houver uma alternativa segura, compatível e dentro do escopo, prossiga com
-  ela e registre a adaptação.
-- Peça uma decisão ao usuário quando as alternativas mudarem comportamento
-  externo, política de produto, segurança, custo relevante ou escopo.
-- Se o usuário mantiver conscientemente uma decisão após conhecer os trade-offs,
-  respeite-a dentro dos limites de segurança, autorização e viabilidade técnica.
+Uma tarefa pode envolver várias áreas; aplique as instruções de todas as áreas afetadas. Consulte a documentação de planejamento apenas quando a tarefa envolver uma entrega registrada ali.
 
-## Explicação e documentação
+## Regras de contratos
 
-- Seja capaz de explicar em linguagem clara as regras, conceitos e decisões
-  descritos na documentação do repositório.
-- Ao explicar, confirme também o código e a configuração atuais. Diferencie o
-  padrão desejado daquilo que já está implementado.
-- Aponte os documentos internos relevantes e, quando necessário, as fontes
-  oficiais que sustentam a explicação.
-- Se uma mudança tornar a documentação incorreta, atualize-a na mesma tarefa
-  quando isso estiver dentro do escopo.
-
-## Contratos
-
-Antes de modificar `packages/contracts` ou um consumidor de seus contratos,
-comece por [docs/contracts/README.md](docs/contracts/README.md) e leia apenas os
-documentos relevantes à tarefa.
-
-Regras obrigatórias:
-
-- Use Zod 4 para novos contratos runtime.
-- Considere o schema a fonte de verdade e derive tipos dele.
-- Diferencie `z.input` de `z.output` quando houver transformação.
-- Valide dados externos no boundary.
-- Mantenha regras dependentes de banco ou permissões fora dos schemas.
-- Não faça `@repo/contracts` depender de `@repo/database` sem decisão
-  arquitetural explícita.
-- Não crie uma DSL genérica sobre o Zod.
-- Preserve a diferença entre propriedade ausente, `undefined`, `null` e
-  string vazia.
-- Não presuma que Create, Update, formulário, banco e response compartilham o
-  mesmo contrato.
-- Adicione testes antes de reutilizar primitives, normalizers, codecs ou helpers
-  em várias features.
-
-## Roadmap de contratos
-
-Antes de criar uma nova capacidade relevante em `@repo/contracts` ou alterar o
-comportamento de um contrato externo, registre um objetivo em
-[docs/contracts/roadmap.md](docs/contracts/roadmap.md).
-
-- Inclua contexto, escopo, consumidores afetados e critérios de aceite.
-- Não adicione objetivos hipotéticos ou de um domínio inexistente à estrutura
-  padrão.
-- Atualize o status somente depois das verificações correspondentes.
-- Promova uma capacidade ao baseline apenas quando ela estiver implementada,
-  validada e for reutilizável em qualquer projeto derivado.
-- Correções pequenas que não criam capacidade nem alteram comportamento externo
-  não precisam de um objetivo separado.
-
-## API
-
-Antes de modificar `apps/api`, leia [apps/api/AGENTS.md](apps/api/AGENTS.md) e
-comece por [docs/apps/api/README.md](docs/apps/api/README.md). As instruções
-específicas da API complementam as regras gerais deste arquivo.
-
-## Web
-
-Antes de modificar `apps/web`, leia [apps/web/AGENTS.md](apps/web/AGENTS.md) e
-comece por [docs/apps/web/README.md](docs/apps/web/README.md).
-
-Quando a tarefa envolver chamadas à API, autenticação, contratos de response,
-cache remoto ou hooks de dados, leia também
-[docs/integrations/web-api/README.md](docs/integrations/web-api/README.md).
-
-Uma tarefa pode implementar página e integração em conjunto; nesse caso, aplique
-as instruções das duas áreas.
-
-## Performance
-
-Antes de alterar caminho crítico, query, listagem, upload, integração externa,
-cache, concorrência, build ou infraestrutura, leia
-[docs/performance/README.md](docs/performance/README.md) e o capítulo da camada
-afetada.
-
-- Considere performance durante o desenho, não somente depois da implementação.
-- Defina limites finitos para trabalho controlado por entrada externa.
-- Observe no mínimo duração por percentis, volume, falhas, saturação, dados
-  processados e tempo das dependências quando aplicáveis.
-- Não invente metas numéricas universais; registre metas e alertas conforme o
-  contexto do projeto.
-- Não use média isolada para concluir que um fluxo atende performance.
-- Não adicione cache, índice, paralelismo, memoização ou nova tecnologia sem
-  identificar o gargalo e a semântica afetada.
-- Compare cenários equivalentes antes e depois de uma otimização.
-- Métricas, logs e traces não podem usar credenciais, dados pessoais, IDs ou
-  URLs brutas como labels.
+- Para novos contratos runtime, use Zod 4; derive tipos do schema e diferencie `z.input` de `z.output` quando houver transformação.
+- Valide dados externos no boundary. Preserve a diferença entre propriedade ausente, `undefined`, `null` e string vazia.
+- Não presuma que Create, Update, formulário, banco e response tenham o mesmo contrato. Mantenha regras de banco e permissões fora dos schemas.
+- Mantenha `@repo/contracts` independente de `@repo/database` sem decisão arquitetural explícita e não crie uma DSL genérica sobre Zod.
+- Antes de reutilizar primitives, normalizers, codecs ou helpers em várias features, adicione testes. As convenções estão em [docs/contracts/conventions.md](docs/contracts/conventions.md).
+- Antes de criar capacidade relevante ou mudar o comportamento externo de um contrato, registre um objetivo concreto conforme [docs/planning/README.md](docs/planning/README.md).
 
 ## Verificação
 
-Depois de modificar somente o package de contratos, execute no mínimo:
-
-```bash
-pnpm --filter @repo/contracts lint
-pnpm --filter @repo/contracts typecheck
-```
-
-Execute os testes do package quando o script `test` existir. Para mudanças que
-afetem consumidores, valide também os apps envolvidos ou rode:
-
-```bash
-pnpm check
-pnpm format:check
-```
+- Após alterar somente `@repo/contracts`, execute lint, typecheck e o script de testes do package.
+- Para mudanças que afetem consumidores, valide os apps envolvidos ou execute `pnpm check` e `pnpm format:check`.
+- Para as demais áreas, siga as verificações indicadas em seus guias. Relate falhas ou verificações que não puderem ser executadas.
+- Atualize a documentação permanente quando o comportamento ou a arquitetura mudarem. Encerre tasks conforme [docs/planning/README.md](docs/planning/README.md).
