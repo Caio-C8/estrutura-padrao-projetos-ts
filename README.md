@@ -30,7 +30,7 @@ Produto permanece preservado em uma tag versionada.
 │   ├── contracts/           # contratos compartilhados
 │   └── utils/               # funções sem dependência de framework
 ├── docker/                  # imagens de produção
-├── docs/                    # decisões e guias de expansão
+├── docs/                    # guias permanentes e planejamento
 ├── compose.yaml             # serviços comuns
 ├── compose.development.yaml # ajustes de desenvolvimento
 ├── compose.staging.yaml     # ajustes de homologação
@@ -46,11 +46,10 @@ O exemplo completo de Produto deve ser preservado em tags anotadas como
 `exemplo-produto-v1.0.0`; essas tags permanecem no repositório de origem, mas
 não entram no código nem no histórico dos projetos gerados pelo template.
 
-Para consultar o procedimento da primeira separação ou publicar uma nova versão
-do exemplo, siga o guia de
+Para consultar a política de manutenção ou publicar uma nova versão do exemplo,
+siga o guia de
 [manutenção da base e versionamento do exemplo](docs/template-and-example.md).
-O guia também define o que deve permanecer configurado entre Web, API e banco
-de dados depois da limpeza.
+O guia também aponta as integrações preservadas entre Web, API e banco.
 
 ## Pré-requisitos
 
