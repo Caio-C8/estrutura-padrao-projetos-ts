@@ -20,6 +20,7 @@ coverage/
 *.key
 
 # Runtime data
+backups/
 uploads/
 *.db
 *.db-journal

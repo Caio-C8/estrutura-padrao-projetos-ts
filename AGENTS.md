@@ -27,6 +27,7 @@ Leia o índice da área e somente os capítulos relacionados à tarefa.
 | Chamadas Web → API, autenticação, responses ou cache remoto                               | [docs/integrations/web-api/README.md](docs/integrations/web-api/README.md)                                            |
 | Caminhos críticos, banco, listagens, upload, cache, concorrência, build ou infraestrutura | [docs/performance/README.md](docs/performance/README.md) e o capítulo da camada                                       |
 | Banco e deploy                                                                            | [docs/architecture.md](docs/architecture.md) e [docs/environments.md](docs/environments.md)                           |
+| Backup, restauração ou uploads                                                            | [docs/backup-and-restore.md](docs/backup-and-restore.md)                                                              |
 
 Uma tarefa pode envolver várias áreas; aplique as instruções de todas as áreas afetadas. Consulte a documentação de planejamento apenas quando a tarefa envolver uma entrega registrada ali.
 

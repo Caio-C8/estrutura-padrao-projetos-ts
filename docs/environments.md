@@ -17,6 +17,10 @@
 
 Os templates são documentação e devem usar valores fictícios seguros. Os arquivos sem `.example` nunca devem ser commitados.
 
+`BACKUP_DIR` e `UPLOADS_DIR` são caminhos **no host**. Consulte o guia de
+[backup e restauração](./backup-and-restore.md) antes de usar esses caminhos em
+produção.
+
 ## Portas
 
 `WEB_PORT` e `API_PORT` são portas internas dos processos. `WEB_PUBLISHED_PORT`, `API_PUBLISHED_PORT` e `DATABASE_PUBLISHED_PORT` são portas publicadas pelo Docker no host. Manter essa distinção evita quebrar comunicação interna quando uma porta externa muda.

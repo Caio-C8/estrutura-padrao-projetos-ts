@@ -9,6 +9,7 @@ Os documentos abaixo tratam de decisões transversais e permanecem na raiz:
 
 - [Arquitetura da base](./architecture.md);
 - [Ambientes](./environments.md);
+- [Backup e restauração](./backup-and-restore.md);
 - [Como adicionar aplicações e pacotes](./adding-apps.md);
 - [Manutenção da base e versionamento do exemplo](./template-and-example.md).
 

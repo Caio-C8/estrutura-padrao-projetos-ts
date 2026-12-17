@@ -16,6 +16,7 @@ Produto permanece preservado em uma tag versionada.
 - utilitários agnósticos em `packages/utils`;
 - Docker Compose separado para desenvolvimento, homologação (`staging`) e produção;
 - CI com lint, tipos, testes, formatação e build.
+- backup lógico do PostgreSQL no host, com cópia opcional de uploads.
 
 ## Estrutura
 
@@ -121,6 +122,9 @@ No Windows, se `pnpm --version` ainda mostrar uma instalação global antiga, lo
 - Proxy web para API: <http://localhost:3000/api/backend/health>
 
 Também é possível executar tudo em containers com `pnpm stack:development:up`.
+
+Para criar ou restaurar backups, consulte o guia de
+[backup e restauração](docs/backup-and-restore.md).
 
 ## Homologação
 
