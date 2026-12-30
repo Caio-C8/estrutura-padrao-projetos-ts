@@ -168,18 +168,18 @@ público. Consulte a [lógica de portas e isolamento dos ambientes](docs/environ
 
 ## Comandos principais
 
-| Comando                         | Finalidade                                      |
-| ------------------------------- | ----------------------------------------------- |
-| `pnpm dev`                      | Executa todos os apps que têm script `dev`      |
-| `pnpm dev:web` / `pnpm dev:api` | Executa apenas um app                           |
-| `pnpm check`                    | Gera Prisma Client, roda lint, tipos e testes   |
-| `pnpm build:staging`            | Build local com variáveis de homologação        |
-| `pnpm build:production`         | Build local com variáveis de produção           |
-| `pnpm db:migrate:development`   | Cria/aplica migrations durante desenvolvimento  |
-| `pnpm db:migrate:staging`       | Aplica migrations já versionadas em homologação |
-| `pnpm db:migrate:production`    | Aplica migrations já versionadas em produção    |
-| `pnpm db:studio`                | Abre o Prisma Studio no ambiente local          |
-| `pnpm format`                   | Formata arquivos suportados                     |
+| Comando                         | Finalidade                                                                  |
+| ------------------------------- | --------------------------------------------------------------------------- |
+| `pnpm dev`                      | Executa todos os apps que têm script `dev`                                  |
+| `pnpm dev:web` / `pnpm dev:api` | Executa apenas um app                                                       |
+| `pnpm check`                    | Gera Prisma Client, valida formato, lint, tipos e testes (incluindo backup) |
+| `pnpm build:staging`            | Build local com variáveis de homologação                                    |
+| `pnpm build:production`         | Build local com variáveis de produção                                       |
+| `pnpm db:migrate:development`   | Cria/aplica migrations durante desenvolvimento                              |
+| `pnpm db:migrate:staging`       | Aplica migrations já versionadas em homologação                             |
+| `pnpm db:migrate:production`    | Aplica migrations já versionadas em produção                                |
+| `pnpm db:studio`                | Abre o Prisma Studio no ambiente local                                      |
+| `pnpm format`                   | Formata arquivos suportados                                                 |
 
 ## Regras para manter a base reutilizável
 
@@ -192,5 +192,5 @@ público. Consulte a [lógica de portas e isolamento dos ambientes](docs/environ
 
 Mais detalhes estão em [arquitetura](docs/architecture.md),
 [contratos compartilhados](docs/contracts/README.md) e
-[ambientes](docs/environments.md). Consulte também o
+[ambientes](docs/environments.md) e [CI/CD](docs/ci-cd/README.md). Consulte também o
 [índice completo da documentação](docs/README.md).

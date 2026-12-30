@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -15,20 +19,33 @@ jobs:
     env:
       NODE_ENV: test
       APP_ENV: test
-      DATABASE_URL: postgresql://app:app@localhost:5432/app?schema=public
+      DATABASE_URL: postgresql://test:test@localhost:5432/test?schema=public
+      NEXT_PUBLIC_APP_ENV: test
+      NEXT_TELEMETRY_DISABLED: "1"
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check GitHub Actions workflows
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --location --retry 3 \
+            https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz \
+            --output "$RUNNER_TEMP/actionlint.tar.gz"
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -color
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
-          version: 11.19.0
           run_install: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
@@ -39,8 +56,20 @@ jobs:
       - name: Check formatting
         run: pnpm format:check
 
-      - name: Lint, types and tests
-        run: pnpm check
+      - name: Generate Prisma Client
+        run: pnpm db:generate
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Run application and package tests
+        run: pnpm test
+
+      - name: Run backup tests
+        run: pnpm test:backup
 
       - name: Build
         env:
@@ -53,4 +82,17 @@ jobs:
       - name: End-to-end tests
         env:
           NODE_ENV: production
+          PLAYWRIGHT_SKIP_BUILD: "1"
         run: pnpm --filter @repo/web test:e2e
+
+  ci-gate:
+    needs: [validate]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require success of all mandatory jobs
+        env:
+          JOB_RESULTS: ${{ toJSON(needs) }}
+        shell: bash
+        run: jq -e 'all(.[]; .result == "success")' <<< "$JOB_RESULTS"

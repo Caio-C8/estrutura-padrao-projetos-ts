@@ -51,13 +51,19 @@ Performance de desenvolvimento também precisa de regressão visível. Acompanhe
 - Compare bundles e artefatos após dependências relevantes.
 - Preserve lockfile e versões de runtime para tornar comparações reproduzíveis.
 
+O build não armazena `.next/cache` nem `.next/dev` no cache do Turborepo. O
+typecheck da Web não é cacheado porque `next typegen` precisa gerar tipos locais
+antes de `tsc`; os checks restantes continuam usando o grafo e o cache do Turbo.
+A geração do Prisma Client é explícita e não é cacheada. Veja
+[CI](../ci-cd/ci.md) para os comandos e a ordem de execução.
+
 ### Artefato standalone do Next.js
 
 Com `output: "standalone"`, execute o `server.js` mínimo gerado em vez de
 `next start`. O Next.js não copia `public` nem `.next/static` para o diretório
 standalone por padrão. A imagem Docker da Web já copia esses diretórios para o
-artefato final; uma execução manual precisa reproduzir as mesmas cópias antes
-de iniciar o servidor. Sem os assets, o HTML pode responder enquanto os chunks
+artefato final; o script `start` da Web reproduz as mesmas cópias antes de iniciar
+o servidor. Sem os assets, o HTML pode responder enquanto os chunks
 retornam `404`, o que invalida qualquer verificação funcional ou de performance.
 
 ## Deploy e regressão

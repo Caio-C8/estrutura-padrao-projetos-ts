@@ -13,10 +13,11 @@
     "NEXT_PUBLIC_APP_NAME",
     "NEXT_PUBLIC_APP_ENV"
   ],
+  "globalPassThroughEnv": ["NEXT_TELEMETRY_DISABLED"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**", "!.next/dev/**"]
     },
     "dev": {
       "cache": false,
@@ -36,6 +37,10 @@
     },
     "typecheck": {
       "dependsOn": ["^typecheck"]
+    },
+    "@repo/web#typecheck": {
+      "dependsOn": ["^typecheck"],
+      "cache": false
     },
     "test": {
       "dependsOn": ["^test"]
