@@ -69,7 +69,7 @@ A base também usa:
 - `page.route` por meio de um mock estrito próprio para controlar o boundary
   `/api/backend`;
 - fixtures validadas por schemas de `@repo/contracts`;
-- build de produção e `next start` durante a execução local;
+- build de produção e execução do servidor standalone, também no CI;
 - um worker, retries finitos e timeout global no CI.
 
 MSW não foi adotado porque a interceptação nativa do Playwright atende os
@@ -131,19 +131,21 @@ pnpm --filter @repo/web test:e2e:headed
 pnpm --filter @repo/web test:e2e:ui
 ```
 
-O script E2E cria um build de produção, inicia `next start` na porta `3100` e
-encerra o servidor ao concluir. `PLAYWRIGHT_PORT` altera a porta local e
-`PLAYWRIGHT_BASE_URL` desativa o servidor local e aponta a suíte para uma URL
-externa.
+O script E2E cria um build de produção, prepara os assets e inicia o `server.js`
+standalone em `127.0.0.1:3100`, encerrando o servidor ao concluir.
+`PLAYWRIGHT_PORT` altera a porta local, `PLAYWRIGHT_SKIP_BUILD=1` reutiliza um
+build existente (como no CI) e `PLAYWRIGHT_BASE_URL` desativa o servidor local
+e aponta a suíte para uma URL externa. Ao reutilizar um build, garanta que foi
+gerado com o código e as variáveis esperados; o script não reconstrói o artefato.
 
 O script `test` executa `vitest run`. Na base limpa, a suíte cobre configuração
 pública, cliente HTTP, normalização de rotas e operações, Web Vitals e
 observabilidade. Novas features devem adicionar testes proporcionais aos seus
 contratos e estados.
 
-A suíte Playwright cobre a home, metadata, links de health, acessibilidade
-automatizável, headers de segurança e execução da home sem violações CSP no
-build de produção.
+A suíte Playwright cobre a home, metadata, links de health, funcionamento dos
+assets JavaScript e CSS, acessibilidade automatizável, headers de segurança e
+execução da home sem violações CSP no build de produção.
 
 O mock de rede registra expectations por método e path, aceita contagem exata,
 valida query e payload dentro do responder e falha no teardown quando recebe
@@ -156,8 +158,8 @@ resultado não comprova conformidade integral: teclado, foco em todos os estados
 zoom, contraste contextual, leitores de tela e julgamento humano continuam
 exigindo revisão manual.
 
-O CI instala somente Chromium, executa os E2E com um worker e preserva retries e
-timeout finitos. A suíte foi aprovada localmente e no GitHub Actions.
+O CI instala somente Chromium, reutiliza o build já realizado, executa os E2E
+com um worker e preserva retries e timeout finitos.
 
 O suporte de rede pode interceptar `/api/backend` e verifica expectations por
 método e path. Ele deve ser usado por novas features sem transformar fixtures
@@ -168,14 +170,12 @@ de exemplo em parte permanente da base.
 Com `output: "standalone"`, o servidor mínimo deve ser iniciado pelo
 `server.js` gerado, não por `next start`. O Next.js não copia `public` nem
 `.next/static` para esse diretório por padrão. O Dockerfile já copia ambos para
-a imagem final; para testar o artefato manualmente no Windows, depois do build,
-copie os diretórios para os destinos equivalentes sob
-`apps/web/.next/standalone/apps/web` e só então execute o servidor:
+a imagem final. O script `start` da Web prepara essas mesmas cópias e executa o
+servidor, em Windows e Linux:
 
-```powershell
-Copy-Item -Recurse -Force apps/web/public apps/web/.next/standalone/apps/web/public
-Copy-Item -Recurse -Force apps/web/.next/static apps/web/.next/standalone/apps/web/.next/static
-node apps/web/.next/standalone/apps/web/server.js
+```bash
+pnpm --filter @repo/web build
+pnpm --filter @repo/web start
 ```
 
 Sem essas cópias, o HTML pode responder enquanto os chunks em `/_next/static`

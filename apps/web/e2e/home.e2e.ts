@@ -26,6 +26,37 @@ test.describe("Página inicial", () => {
     ).toHaveAttribute("href", "/api/backend/health");
   });
 
+  test("serve os assets JavaScript e CSS do build", async ({ page }) => {
+    const assets: { path: string; status: number }[] = [];
+    const failures: string[] = [];
+
+    page.on("response", (response) => {
+      const path = new URL(response.url()).pathname;
+      if (path.startsWith("/_next/static/")) {
+        assets.push({ path, status: response.status() });
+      }
+    });
+    page.on("requestfailed", (request) => {
+      const path = new URL(request.url()).pathname;
+      if (path.startsWith("/_next/static/")) {
+        failures.push(path);
+      }
+    });
+
+    await page.goto("/");
+
+    expect(
+      assets.some(({ path, status }) => path.endsWith(".js") && status === 200),
+    ).toBe(true);
+    expect(
+      assets.some(
+        ({ path, status }) => path.endsWith(".css") && status === 200,
+      ),
+    ).toBe(true);
+    expect(assets.filter(({ status }) => status >= 400)).toEqual([]);
+    expect(failures).toEqual([]);
+  });
+
   test("não possui violações automatizáveis de acessibilidade", async ({
     page,
   }) => {
