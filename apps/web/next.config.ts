@@ -1,7 +1,6 @@
 import path from "node:path";
 import type { NextConfig } from "next";
 
-const isPlaywrightTest = process.env.PLAYWRIGHT_TEST === "1";
 const isDevelopment = process.env.NODE_ENV === "development";
 const apiUrl = process.env.API_INTERNAL_URL ?? "http://localhost:3001";
 
@@ -43,7 +42,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  output: isPlaywrightTest ? undefined : "standalone",
+  output: "standalone",
   outputFileTracingRoot: path.join(process.cwd(), "../.."),
   poweredByHeader: false,
   transpilePackages: ["@repo/contracts"],

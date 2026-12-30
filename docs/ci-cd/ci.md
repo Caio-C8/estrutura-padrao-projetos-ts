@@ -1,0 +1,76 @@
+# Integração contínua
+
+## Workflow
+
+O workflow [CI](../../.github/workflows/ci.yml) executa em pull requests e
+pushes na `main`. A concorrência cancela execuções anteriores do mesmo ref e
+workflow, sem interferir em PRs distintos. Não use essa política de
+cancelamento automático em operações de deploy ou migrations reais.
+
+| Job        | Responsabilidade                                                                      |
+| ---------- | ------------------------------------------------------------------------------------- |
+| `validate` | Valida workflows, formatação, Prisma Client, lint, tipos, testes, build e Playwright. |
+| `ci-gate`  | Exige `success` de todos os jobs obrigatórios declarados em `needs`.                  |
+
+Ao adicionar um job obrigatório, inclua-o no `needs` de `ci-gate`. A verificação
+final não considera jobs ignorados, cancelados ou com falha como aprovados.
+O check estável `ci-gate` é a referência proposta para a proteção da `main`;
+as regras administrativas do GitHub devem ser configuradas separadamente.
+
+O CI usa `contents: read`, checkout sem persistência de credenciais e actions
+fixadas pelo SHA completo do commit, com a versão correspondente em comentário.
+Node é obtido de `.nvmrc` e pnpm de `packageManager` no `package.json`; mantenha
+essas declarações consistentes com `engines` e os Dockerfiles. O cache do pnpm
+é do store de dependências, não de `node_modules`.
+
+O actionlint é baixado do release oficial fixado, verificando o SHA-256 do
+arquivo antes da execução. Para validar localmente, instale a mesma versão
+conforme as [instruções oficiais](https://github.com/rhysd/actionlint/blob/main/docs/install.md)
+e execute `actionlint` na raiz. Ao atualizar, confira a versão e o digest no
+release oficial.
+
+## Comandos de validação
+
+Cada etapa do workflow tem um comando próprio para facilitar o diagnóstico e
+preservar o cache de dependências dentro de um único job:
+
+```bash
+pnpm install --frozen-lockfile
+pnpm format:check
+pnpm db:generate
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm test:backup
+pnpm build
+pnpm --filter @repo/web test:e2e
+```
+
+O `pnpm check` combina as verificações rápidas, incluindo geração do Prisma
+Client, testes de backup e formatação, para uso local. Não inclui build,
+Playwright ou actionlint. `pnpm test` cobre os testes de aplicações e packages,
+incluindo os testes HTTP da API com Supertest, sem os testes de backup.
+
+Após instalar dependências ou mudar o schema Prisma, execute `pnpm db:generate`
+antes de lint, typecheck, testes ou build que dependam do cliente. A geração é
+uma etapa explícita e não é repetida dentro do typecheck do banco. O CI e o
+`pnpm check` já a executam.
+
+O CI utiliza `APP_ENV=test`, `NEXT_PUBLIC_APP_ENV=test` e uma URL PostgreSQL
+fictícia, sem iniciar um banco. `NODE_ENV=test` é usado nas verificações e
+`NODE_ENV=production` no build e no Playwright. A suíte de navegador reutiliza
+o build standalone feito no job; a execução local constrói por padrão. Consulte
+os [testes da Web](../apps/web/testing-and-workflow.md) para opções de execução.
+
+O CI não valida ainda a inicialização da stack Docker, as migrations em um
+banco real, backup/restauração integrada ou scanners de segurança. Não confunda
+health checks e testes sem banco com essas verificações.
+
+## Referências oficiais
+
+- [GitHub Actions: segurança](https://docs.github.com/en/actions/reference/security/secure-use)
+- [GitHub Actions: concorrência](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency)
+- [actionlint](https://github.com/rhysd/actionlint/releases/tag/v1.7.12)
+- [Turborepo: tarefas](https://turborepo.dev/docs/crafting-your-repository/configuring-tasks)
+- [Playwright: web server](https://playwright.dev/docs/test-webserver)
+- [Next.js: output standalone](https://nextjs.org/docs/app/api-reference/config/next-config-js/output)
