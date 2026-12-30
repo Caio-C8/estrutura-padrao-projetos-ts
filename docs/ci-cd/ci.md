@@ -7,10 +7,12 @@ pushes na `main`. A concorrência cancela execuções anteriores do mesmo ref e
 workflow, sem interferir em PRs distintos. Não use essa política de
 cancelamento automático em operações de deploy ou migrations reais.
 
-| Job        | Responsabilidade                                                                        |
-| ---------- | --------------------------------------------------------------------------------------- |
-| `validate` | Valida workflows, formatação, contrato Prisma, lint, tipos, testes, build e Playwright. |
-| `ci-gate`  | Exige `success` de todos os jobs obrigatórios declarados em `needs`.                    |
+| Job            | Responsabilidade                                                                      |
+| -------------- | ------------------------------------------------------------------------------------- |
+| `secrets`      | Verifica o histórico alcançável pelo commit em análise com Gitleaks.                  |
+| `dependencies` | Audita dependências de produção e desenvolvimento a partir do lockfile.               |
+| `validate`     | Valida workflows, formatação, Prisma Client, lint, tipos, testes, build e Playwright. |
+| `ci-gate`      | Exige `success` de todos os jobs obrigatórios declarados em `needs`.                  |
 
 Ao adicionar um job obrigatório, inclua-o no `needs` de `ci-gate`. A verificação
 final não considera jobs ignorados, cancelados ou com falha como aprovados.
@@ -67,9 +69,15 @@ fictícia, sem iniciar um banco. `NODE_ENV=test` é usado nas verificações e
 o build standalone feito no job; a execução local constrói por padrão. Consulte
 os [testes da Web](../apps/web/testing-and-workflow.md) para opções de execução.
 
+Os jobs de segurança executam em paralelo com `validate`. A auditoria usa
+`pnpm audit:dependencies` sem instalar dependências, a partir do lockfile
+(`--config.verifyDepsBeforeRun=false` desativa a instalação automática do pnpm 11).
+Consulte [segurança](./security.md) para os critérios bloqueantes, a verificação
+periódica e a configuração administrativa do GitHub.
+
 O CI não valida ainda a inicialização da stack Docker, as migrations em um
-banco real, backup/restauração integrada ou scanners de segurança. Não confunda
-health checks e testes sem banco com essas verificações.
+banco real, backup/restauração integrada ou a segurança das imagens de container.
+Não confunda health checks e testes sem banco com essas verificações.
 
 ## Auditoria de dependências
 
