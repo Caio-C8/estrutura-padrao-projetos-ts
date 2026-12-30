@@ -1,16 +1,17 @@
-import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "@prisma/client";
+import postgres from "@prisma/orm-postgres/runtime";
+import { contractFromJson } from "@prisma/orm-postgres/static";
+import type { Contract } from "../prisma/contract.d.js";
+import contractJson from "../prisma/contract.json";
 
-export function createDatabaseClient(
-  databaseUrl = process.env.DATABASE_URL,
-): PrismaClient {
+export function createDatabaseClient(databaseUrl = process.env.DATABASE_URL) {
   if (!databaseUrl) {
     throw new Error("DATABASE_URL is required to create a database client.");
   }
 
-  const adapter = new PrismaPg({ connectionString: databaseUrl });
-  return new PrismaClient({ adapter });
+  return postgres({
+    contract: contractFromJson<Contract>(contractJson),
+    url: databaseUrl,
+  });
 }
 
-export { Prisma, PrismaClient } from "@prisma/client";
 export type DatabaseClient = ReturnType<typeof createDatabaseClient>;

@@ -35,4 +35,7 @@ Tasks concluídas podem permanecer enquanto ainda forem úteis a um roadmap ativ
 
 A `main` não possui roadmap nem task de domínio ativo. Os diretórios `roadmaps/` e `tasks/` surgem quando houver uma entrega concreta para esta base ou para um projeto derivado. Os modelos estão em [roadmap.md](./templates/roadmap.md) e [task.md](./templates/task.md).
 
-Iniciativa atual da própria base: [roadmap de CI/CD](./roadmaps/ci-cd.md).
+Iniciativas atuais da própria base:
+
+- [Roadmap de CI/CD](./roadmaps/ci-cd.md).
+- [Modernização da stack](./roadmaps/modernizacao-stack.md).

@@ -23,7 +23,7 @@ de query detalhados exigem redaction e política por ambiente.
 
 ## Prisma Client e pool
 
-- Reutilize a instância compartilhada de `PrismaClient`; não crie uma por
+- Reutilize a instância compartilhada de `DatabaseClient`; não crie uma por
   repository ou request.
 - Cada processo ou réplica normalmente contribui com seu próprio pool.
 - Planeje a soma aproximada:
@@ -74,6 +74,9 @@ corretamente e esconder o comportamento que aparecerá em produção.
   decisão pertence à regra do sistema.
 
 ## Alterações de schema
+
+Para os comandos de migration e deploy, consulte o
+[fluxo de evolução do banco](../database-workflow.md).
 
 - Avalie tempo de migration, locks e compatibilidade com versões em execução.
 - Planeje índices grandes e mudanças que reescrevem tabela.

@@ -12,5 +12,5 @@ main()
     process.exitCode = 1;
   })
   .finally(async () => {
-    await database.$disconnect();
+    await database.close();
   });

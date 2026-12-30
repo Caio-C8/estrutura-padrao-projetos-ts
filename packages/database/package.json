@@ -8,28 +8,34 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "db:generate": "prisma generate",
-    "db:migrate:dev": "prisma migrate dev",
-    "db:migrate:deploy": "prisma migrate deploy",
-    "db:seed": "prisma db seed",
+    "db:generate": "prisma contract emit",
+    "db:migrate:plan": "prisma migration plan",
+    "db:migrate:dev": "prisma db migrate",
+    "db:migrate:deploy": "prisma db migrate --no-advance-ref && prisma db verify",
+    "db:verify": "prisma db verify",
+    "db:seed": "tsx prisma/seed.ts",
     "db:studio": "prisma studio",
-    "lint": "eslint src prisma/seed.ts prisma.config.ts",
-    "lint:fix": "eslint src prisma/seed.ts prisma.config.ts --fix",
-    "typecheck": "tsc --noEmit"
+    "lint": "eslint src test prisma/seed.ts prisma.config.ts",
+    "lint:fix": "eslint src test prisma/seed.ts prisma.config.ts --fix",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test test/database.test.ts"
   },
   "dependencies": {
-    "@prisma/adapter-pg": "^7.8.0",
-    "@prisma/client": "^7.8.0",
-    "pg": "^8.22.0"
+    "@prisma/orm-family-sql": "^8.0.1",
+    "@prisma/orm-framework": "^8.0.1",
+    "@prisma/orm-postgres": "^8.0.1",
+    "@prisma/orm-target-postgres": "^8.0.1",
+    "@prisma/orm-toolchain": "^8.0.1",
+    "@types/pg": "^8.23.1",
+    "pg": "^8.23.1",
+    "temporal-polyfill": "^1.0.9"
   },
   "devDependencies": {
-    "@prisma/config": "^7.8.0",
     "@repo/config": "workspace:*",
-    "@types/node": "^22.10.7",
-    "@types/pg": "^8.20.0",
+    "@types/node": "^26.6.12",
     "eslint": "^9.18.0",
-    "prisma": "^7.8.0",
+    "prisma": "^8.0.1",
     "tsx": "^4.23.0",
-    "typescript": "^5.7.3"
+    "typescript": "^5.9.3"
   }
 }

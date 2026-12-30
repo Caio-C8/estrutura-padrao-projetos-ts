@@ -8,8 +8,12 @@ preferWorkspacePackages: true
 sharedWorkspaceLockfile: true
 
 allowBuilds:
-  "@prisma/engines": true
   esbuild: true
-  prisma: true
   sharp: true
   unrs-resolver: true
+
+permissions:
+  "@prisma/orm-postgres":
+    skills: false
+  prisma:
+    skills: false

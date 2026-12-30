@@ -45,7 +45,7 @@ No estado atual:
 - `DatabaseModule` cria, exporta e encerra um único Prisma Client quando um
   módulo consumidor o importa;
 - a base vazia não importa `DatabaseModule` diretamente em `AppModule`;
-- o schema Prisma não contém models de domínio;
+- o contrato Prisma ORM 8 não contém models de domínio;
 - testes unitários cobrem filtro e middleware, e testes E2E cobrem health,
   request ID, erro público e CORS.
 
@@ -63,7 +63,7 @@ Antes de desenvolver rotas de um domínio:
    `@repo/contracts`;
 2. confirme que os tipos de input e output foram derivados desses schemas;
 3. confirme que o model e os tipos necessários existem no Prisma;
-4. confirme que o Prisma Client foi gerado;
+4. confirme que os artefatos do contrato Prisma foram emitidos;
 5. confirme que `DatabaseModule` pode ser importado pelo módulo do domínio;
 6. confirme que os controles de acesso e limites da rota foram decididos.
 

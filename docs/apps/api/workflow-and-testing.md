@@ -7,7 +7,7 @@ Antes de criar um módulo, confirme:
 - schemas de request e response em `@repo/contracts`;
 - tipos derivados e semântica de input/output;
 - model, relações e identificadores no Prisma;
-- Prisma Client gerado;
+- artefatos do contrato Prisma emitidos;
 - provider singleton do banco disponível para injeção;
 - `nestjs-zod` e `ZodValidationPipe` configurados;
 - política aplicável de autenticação, autorização, erros e paginação;
@@ -23,7 +23,7 @@ usuário. A criação dos contratos é uma etapa anterior e deve seguir
 ## Ordem recomendada
 
 1. confirmar os contratos e o schema Prisma;
-2. gerar o Prisma Client quando o schema tiver mudado;
+2. emitir os artefatos do contrato Prisma quando os modelos tiverem mudado;
 3. criar a estrutura do módulo;
 4. definir tipos de payload Prisma;
 5. implementar repository;
@@ -41,6 +41,10 @@ usuário. A criação dos contratos é uma etapa anterior e deve seguir
 
 A ordem pode variar quando testes forem escritos antes da implementação, mas as
 responsabilidades das camadas não mudam.
+
+Quando houver alterações de modelos ou dados persistidos, siga também o
+[fluxo de evolução do banco](../../database-workflow.md) para planejar, revisar
+e aplicar as migrations.
 
 ## Estratégia de testes
 

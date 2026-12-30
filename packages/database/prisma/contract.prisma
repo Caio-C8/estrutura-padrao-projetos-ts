@@ -1,0 +1,8 @@
+// use prisma-8
+
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
+// Adicione aqui apenas modelos que pertençam ao domínio do novo projeto.
