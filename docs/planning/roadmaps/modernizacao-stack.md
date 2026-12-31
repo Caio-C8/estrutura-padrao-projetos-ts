@@ -27,7 +27,7 @@ confirmação do usuário. O roadmap de CI/CD mantém seu próprio escopo.
 | STACK-1 | Atualizar runtime Node.js, pnpm, tipos Node e infraestrutura de execução. | Nenhuma      | Concluída |
 | STACK-2 | Atualizar PostgreSQL e Prisma; validar migrations e recuperação.          | STACK-1      | Concluída |
 | STACK-3 | Atualizar NestJS, TypeScript e contratos; adaptar API.                    | STACK-2      | Concluída |
-| STACK-4 | Atualizar Next.js, React e bibliotecas da Web.                            | STACK-3      | Planejada |
+| STACK-4 | Atualizar Next.js, React e bibliotecas da Web.                            | STACK-3      | Concluída |
 | STACK-5 | Atualizar e validar ferramentas de qualidade e testes.                    | STACK-4      | Planejada |
 | STACK-6 | Tratar vulnerabilidades transitivas remanescentes.                        | STACK-5      | Planejada |
 | STACK-7 | Validar integração completa, documentação e preparar nova versão.         | STACK-6      | Planejada |
@@ -166,6 +166,52 @@ validar a combinação com o Node.js 26.15.1.
 - O CLI fixa `minimatch` `11.0.10`, com alertas de severidade baixa e
   moderada. Acompanhar a atualização do CLI e tratar as transitivas restantes
   na STACK-6, incluindo `tar` da STACK-2. A nova tag depende dessa revisão.
+
+## STACK-4 - Next.js, React e bibliotecas da Web
+
+- Next.js e `eslint-config-next` passaram de `16.2.11` para `16.5.3`.
+  O [guia do Next.js 16](https://nextjs.org/docs/app/guides/upgrading/version-16)
+  prevê o uso explícito de `--webpack`. A Web mantém essa opção no
+  desenvolvimento e no build, com saída `standalone`.
+- React e React DOM passaram de `19.2.4` para `19.3.1`. Os tipos de React
+  passaram de `19.2.17` para `19.3.4` e os de React DOM de `19.2.3` para
+  `19.3.0`. A instalação estrita confirmou a compatibilidade das dependências.
+- `shadcn` `4.21.1` → `4.24.1`, `radix-ui` `1.6.7` → `1.10.1`,
+  `cn` `0.4.0` → `0.5.2` e `tw-animate-css` `1.4.0` → `1.5.0`.
+  Tailwind CSS e seu plugin PostCSS passaram de `4.3.3` para `4.3.5`.
+  PostCSS passou de `8.5.28` para `8.5.35`.
+- `lucide-react` passou de `1.49.0` para `1.97.0`. A versão `1.98.0`
+  foi publicada em 31/12/2026 e ainda exigia uma exceção à idade mínima
+  do pnpm. A resolução respeita a política vigente. `next-themes` `0.4.6`,
+  `sonner` `2.0.8`, `class-variance-authority` `0.7.1` e Zod `4.6.7`
+  já estavam nas versões estáveis mais recentes.
+- O `shadcn` passou a usar `@modelcontextprotocol/server`. O lockfile
+  deixou de incluir Zod 3 e a cadeia antiga do SDK com Express `5.2.1`.
+  O pnpm atualizou as transitivas da Web dentro das faixas aceitas,
+  incluindo `cross-spawn`, `systeminformation` e `source-map-js`.
+
+### Validações e pendências
+
+- Instalação congelada com verificação estrita de peers aprovada. A CLI
+  do `shadcn` e os imports de CSS foram verificados. O build Docker da Web
+  gerou a home estática e a rota dinâmica `/api/health`.
+- `pnpm check`, `pnpm build` e os seis testes Playwright passaram. Em
+  Chromium, com CPU e rede limitadas, a home apresentou o título esperado,
+  sem rolagem horizontal e com foco nos dois links de health na ordem
+  prevista, em larguras de 390 e 1280 pixels.
+- Em rede Docker descartável, a Web foi testada com a imagem da API da
+  STACK-3. A primeira consulta ao proxy retornou 500 durante a inicialização.
+  Após aguardar a API, a home, os dois health checks, o ID da requisição,
+  a CSP e os nove arquivos JS e CSS da home passaram na verificação.
+  Os containers e a rede foram removidos.
+- Auditoria de 31/12/2026 (low/moderate/high/critical) passou de
+  11/63/56/10 para 8/30/38/4 no workspace. Com `--prod`, passou de
+  3/40/25/7 para 0/3/5/0. Os alertas de produção restantes envolvem
+  `@repo/config` e `@repo/database`. A auditoria não apontou caminhos
+  de produção via `apps/web`.
+- Na STACK-5, revisar a cadeia de ESLint, Vitest e jsdom, incluindo
+  `js-yaml`, `brace-expansion`, `vite`, `undici` e `parse5`.
+  A STACK-6 cobre as transitivas remanescentes. O CI remoto segue pendente.
 
 ## Critérios de conclusão
 
