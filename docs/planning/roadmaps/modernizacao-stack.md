@@ -1,6 +1,6 @@
 # Roadmap - Modernização da stack
 
-**Status:** em andamento
+**Status:** validação local concluída. Candidata preparada para revisão.
 
 ## Contexto e objetivo
 
@@ -30,7 +30,7 @@ confirmação do usuário. O roadmap de CI/CD mantém seu próprio escopo.
 | STACK-4 | Atualizar Next.js, React e bibliotecas da Web.                            | STACK-3      | Concluída |
 | STACK-5 | Atualizar e validar ferramentas de qualidade e testes.                    | STACK-4      | Concluída |
 | STACK-6 | Tratar vulnerabilidades transitivas remanescentes.                        | STACK-5      | Concluída |
-| STACK-7 | Validar integração completa, documentação e preparar nova versão.         | STACK-6      | Planejada |
+| STACK-7 | Validar integração completa, documentação e preparar nova versão.         | STACK-6      | Concluída |
 
 ## STACK-1 - Escopo autorizado
 
@@ -326,8 +326,64 @@ testes da API, inclusive seis testes HTTP. A cobertura de linhas com
 V8 foi de 83,5%. O lockfile ficou sem Jest e `test-exclude`. Tanto
 `pnpm audit` quanto `pnpm audit --prod` retornaram zero alertas.
 
+## STACK-7 - Candidata da base reutilizável
+
+A versão proposta para a primeira publicação da base é `starter-v1.0.0`.
+O template reúne Node.js `26.15.1`, pnpm `12.31.0`, TypeScript `6.0.3`,
+NestJS `12.8.0`, Next.js `16.5.3`, React `19.3.1`, Zod `4.6.7`,
+PostgreSQL `19.0`, Prisma `8.0.1`, ESLint `10.17.0`, Vitest `5.1.2`
+e Playwright `1.66.1`. A versão dos pacotes privados permanece `0.1.0`.
+
+Para projetos derivados de uma versão anterior, a atualização exige
+conferir os requisitos de [runtime](../../../README.md#pré-requisitos),
+planejar a [migração de dados do PostgreSQL](../../backup-and-restore.md#atualização-major-do-postgresql)
+e revisar o [fluxo de migrations](../../database-workflow.md). O exemplo
+de Produto continua em `exemplo-produto-v1.0.0` e tem um ciclo próprio.
+
+### Validação local
+
+- Instalação congelada com verificação estrita de peers em cópia limpa.
+  `pnpm check` passou no Windows e em Linux Alpine. O contrato Prisma
+  permaneceu idêntico aos arquivos versionados. A API passou em 37 testes,
+  a Web em 26, os contratos em 17, o banco em 2 e o backup em 4.
+- `pnpm build` passou na API e na Web. Os seis testes Playwright passaram
+  com o servidor standalone. O actionlint `1.7.12` validou o workflow
+  com o checksum fixado no CI. As auditorias completa e de produção
+  retornaram zero alertas em 31/12/2026.
+- A imagem de migrations contém os pacotes corrigidos na STACK-6. A
+  imagem de execução da API usa um usuário sem privilégios de root e
+  dispensa o Prisma CLI, o Nest CLI, o Vitest e o SWC.
+- Em desenvolvimento, a migration inicial, a verificação e o seed
+  passaram. Um teste isolado inicializou e encerrou o `DatabaseModule`
+  conectado ao PostgreSQL. O backup e a restauração recuperaram o valor
+  de um registro SQL e os bytes de um upload. A verificação de checksums
+  e a nova verificação do contrato passaram.
+
+- Os três projetos Docker Compose funcionaram simultaneamente com bancos,
+  redes e volumes isolados. Apenas o desenvolvimento publicou a porta do
+  PostgreSQL. Em homologação e produção, o serviço `migrate` aplicou a
+  migration inicial. Nos três ambientes, a verificação da assinatura e do
+  schema passou e o dry-run final indicou ausência de operações pendentes.
+- A API e a Web rodaram com UID 1001 nos três ambientes. A home, os dois
+  health checks e o proxy Web → API responderam com o ambiente esperado.
+  A rota inexistente retornou 404 com o mesmo ID no corpo e no cabeçalho.
+  A validação de CORS aceitou a origem configurada e rejeitou outra origem.
+  Os seis testes Playwright passaram em cada ambiente, incluindo assets,
+  acessibilidade e CSP.
+- Em um quarto projeto descartável, a falha induzida no serviço `migrate`
+  impediu a inicialização da API e da Web. Os recursos de teste foram
+  removidos após as verificações.
+
+### Preparação da versão
+
+A candidata local reúne os arquivos versionados da base e as revisões de
+documentação. O ZIP inclui o patch do pnpm, o lockfile, os exemplos de
+ambiente e os artefatos Prisma. A publicação depende da execução do CI
+remoto no commit escolhido. A validação local não publicou artefatos no
+GitHub nem modificou a tag do exemplo.
+
 ## Critérios de conclusão
 
-- [ ] Fases entregues e verificadas individualmente.
-- [ ] Vulnerabilidades remanescentes tratadas ou justificadas.
-- [ ] Documentação permanente atualizada e nova versão preparada.
+- [x] Fases entregues e verificadas individualmente.
+- [x] Vulnerabilidades remanescentes tratadas ou justificadas.
+- [x] Documentação permanente atualizada e nova versão preparada.

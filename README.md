@@ -7,15 +7,16 @@ Produto permanece preservado em uma tag versionada.
 
 ## Tecnologias incluídas
 
-- pnpm workspaces e Turborepo para orquestrar o monorepo;
-- Next.js em `apps/web`;
-- NestJS em `apps/api`;
-- PostgreSQL e Prisma em `packages/database`;
-- configurações compartilhadas em `packages/config`;
-- contratos TypeScript em `packages/contracts`;
+- pnpm 12 workspaces e Turborepo 2 para orquestrar o monorepo;
+- Next.js 16 e React 19 em `apps/web`;
+- NestJS 12 em `apps/api`;
+- PostgreSQL 19 e Prisma ORM 8 em `packages/database`;
+- ESLint 10 e TypeScript 6 com configurações em `packages/config`;
+- contratos TypeScript e Zod 4 em `packages/contracts`;
 - utilitários agnósticos em `packages/utils`;
 - Docker Compose separado para desenvolvimento, homologação (`staging`) e produção;
-- CI com lint, tipos, testes, formatação e build.
+- Vitest 5 na API e na Web, Supertest para HTTP e Playwright para o navegador;
+- CI com lint, tipos, testes, formatação e build;
 - backup lógico do PostgreSQL no host, com cópia opcional de uploads.
 
 ## Estrutura
@@ -96,16 +97,16 @@ O Corepack não é mais distribuído junto ao Node.js 26. A instalação do pnpm
 2. Instale as dependências:
 
    ```bash
-   pnpm install
+   pnpm install --frozen-lockfile
    ```
 
 3. Inicie somente o PostgreSQL:
 
    ```bash
-   pnpm infra:development:up
+   docker compose --env-file .env.development -f compose.yaml -f compose.development.yaml up -d --wait db
    ```
 
-4. Emita o contrato do Prisma ORM 8 e aplique a migration inicial (a base não possui tabelas de domínio):
+4. Com o banco saudável, emita o contrato do Prisma ORM 8 e aplique a migration inicial (a base não possui tabelas de domínio):
 
    ```bash
    pnpm db:generate
@@ -190,6 +191,25 @@ público. Consulte a [lógica de portas e isolamento dos ambientes](docs/environ
 | `pnpm db:verify:development`       | Confere a assinatura e o schema do banco de desenvolvimento                      |
 | `pnpm db:studio`                   | Abre o Prisma Studio no ambiente local                                           |
 | `pnpm format`                      | Formata arquivos suportados                                                      |
+
+## Validação local
+
+Para conferir o template após uma instalação limpa, execute os comandos
+abaixo. Os testes automatizados usam uma URL fictícia e dispensam um banco
+ativo. A validação das migrations usa o PostgreSQL do ambiente escolhido.
+
+```bash
+pnpm audit
+pnpm audit --prod
+pnpm check
+pnpm build
+pnpm --filter @repo/web exec playwright install chromium
+pnpm --filter @repo/web test:e2e
+```
+
+O Playwright constrói a Web por padrão. Para reutilizar o build anterior,
+defina `PLAYWRIGHT_SKIP_BUILD=1` no ambiente do processo de teste. Veja
+o [guia de CI](docs/ci-cd/ci.md) e os [testes da Web](docs/apps/web/testing-and-workflow.md).
 
 ## Regras para manter a base reutilizável
 
