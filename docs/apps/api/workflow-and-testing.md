@@ -48,6 +48,10 @@ e aplicar as migrations.
 
 ## Estratégia de testes
 
+Na API, o Jest 30 executa os testes TypeScript com `ts-jest` e os testes
+HTTP com Supertest. Use `pnpm --filter @repo/api test` para carregar o NestJS
+12 em ESM. O script ativa `--experimental-vm-modules` no processo do Jest.
+
 | Alvo         | Verificação principal                                      |
 | ------------ | ---------------------------------------------------------- |
 | Mapper       | conversão exata para o contrato de response                |

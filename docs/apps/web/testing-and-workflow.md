@@ -48,6 +48,17 @@ endpoint, autenticação, formato de erro ou cache para desbloquear uma tela.
 | acessibilidade        | semântica, teclado, foco, contraste e anúncios       |
 | desempenho            | build, bundle e métricas                             |
 
+## Lint
+
+A configuração compartilhada em `packages/config/eslint/nextjs.mjs` usa
+ESLint 10 e o plugin oficial do Next.js com as regras de Core Web Vitals.
+`typescript-eslint` verifica o TypeScript. `@eslint-react/eslint-plugin` analisa
+os componentes e `eslint-plugin-react-hooks` verifica as regras dos hooks e
+suas dependências. O plugin de imports sinaliza exports padrão anônimos.
+
+O `eslint-plugin-jsx-a11y-x` verifica o JSX, inclusive texto alternativo e
+atributos ARIA. O Playwright com axe verifica a página renderizada.
+
 ## Ferramentas atuais
 
 A base usa:

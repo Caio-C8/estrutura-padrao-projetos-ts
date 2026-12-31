@@ -28,7 +28,7 @@ confirmação do usuário. O roadmap de CI/CD mantém seu próprio escopo.
 | STACK-2 | Atualizar PostgreSQL e Prisma; validar migrations e recuperação.          | STACK-1      | Concluída |
 | STACK-3 | Atualizar NestJS, TypeScript e contratos; adaptar API.                    | STACK-2      | Concluída |
 | STACK-4 | Atualizar Next.js, React e bibliotecas da Web.                            | STACK-3      | Concluída |
-| STACK-5 | Atualizar e validar ferramentas de qualidade e testes.                    | STACK-4      | Planejada |
+| STACK-5 | Atualizar e validar ferramentas de qualidade e testes.                    | STACK-4      | Concluída |
 | STACK-6 | Tratar vulnerabilidades transitivas remanescentes.                        | STACK-5      | Planejada |
 | STACK-7 | Validar integração completa, documentação e preparar nova versão.         | STACK-6      | Planejada |
 
@@ -212,6 +212,52 @@ validar a combinação com o Node.js 26.15.1.
 - Na STACK-5, revisar a cadeia de ESLint, Vitest e jsdom, incluindo
   `js-yaml`, `brace-expansion`, `vite`, `undici` e `parse5`.
   A STACK-6 cobre as transitivas remanescentes. O CI remoto segue pendente.
+
+## STACK-5 - Qualidade e testes
+
+- ESLint `9.39.4` → `10.17.0`, `@eslint/js` `9.39.4` → `10.0.1`,
+  `typescript-eslint` `8.63.0` → `8.79.0` e `globals` `16.5.0` → `17.15.1`.
+  A [linha 9 encerrou o suporte](https://eslint.org/version-support/).
+  A configuração compartilhada usa `defineConfig` e mantém TypeScript
+  `6.0.3`. O TypeScript `7.1.2` excede os limites do `typescript-eslint`
+  e do `ts-jest`, respectivamente abaixo de 6.1 e de 7.
+- A Web usa diretamente `@next/eslint-plugin-next` `16.5.3` com Core Web
+  Vitals. O `eslint-config-next` dependia de plugins de React, imports e
+  acessibilidade com suporte até ESLint 9. A nova configuração usa
+  `@eslint-react/eslint-plugin` `5.30.10`, `eslint-plugin-react-hooks`
+  `7.1.1`, `eslint-plugin-import-x` `4.20.5` e `eslint-plugin-jsx-a11y-x`
+  `0.2.1`. O plugin de hooks verifica regras e dependências sem duplicar
+  esses dois diagnósticos. O `FieldError` usa a mensagem única como chave.
+- Jest `30.4.2` → `30.5.2`, `ts-jest` `29.4.11` → `29.4.16`,
+  Supertest `7.2.2` → `7.3.2` e `@types/supertest` `6.0.3` → `7.2.1`.
+  A execução direta do Jest falhou ao carregar os módulos ESM do NestJS.
+  O script da API mantém `--experimental-vm-modules`. O pnpm bloqueia
+  o build local de `@parcel/watcher` e usa o binário pré-compilado.
+- Vitest `5.0.3` → `5.1.2`, Vite `8.3.2` → `8.4.6`,
+  `@vitejs/plugin-react` `6.1.1` → `6.4.0`, jsdom `30.1.2` → `31.3.0`,
+  Playwright `1.64.0` → `1.66.1` e `@axe-core/playwright` `4.13.0` →
+  `4.14.1`. React Testing Library e DOM Testing Library seguem em
+  `16.3.3` e `10.4.2`.
+- Prettier `3.9.5` → `3.10.3`, tsx `4.23.0` → `4.23.18` e Turborepo
+  `2.10.4` → `2.11.18`. A versão `2.11.19` do Turbo foi publicada no dia
+  da validação e ainda estava dentro da janela de idade mínima do pnpm.
+
+### Validações e pendências
+
+- Instalação congelada com peers estritos e `pnpm check` aprovados.
+  O actionlint `1.7.12` validou os workflows em container Linux após
+  verificação do SHA-256 fixado pelo CI. O CI remoto segue pendente.
+- `pnpm build` aprovado na API e na Web. Passaram 86 testes do projeto
+  e seis testes Playwright com Chromium, incluindo acessibilidade e CSP.
+- A verificação do ESLint confirmou 22 regras do Next.js e 16 de hooks.
+  Uma amostra em memória detectou hook condicional e imagem sem texto
+  alternativo. O teste de `FieldError` com jsdom confirmou deduplicação,
+  reordenação e remoção das mensagens.
+- Auditoria de 31/12/2026 (low/moderate/high/critical) passou de
+  8/30/38/4 para 7/16/22/0. Com `--prod`, passou de 0/3/5/0 para
+  0/0/1/0. O alerta restante de produção é `source-map-js` via Prisma.
+  Na STACK-6, revisar também `glob` e `minimatch` via `test-exclude`
+  no Jest e as demais transitivas. Evitar overrides fora das faixas aceitas.
 
 ## Critérios de conclusão
 

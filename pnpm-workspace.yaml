@@ -8,6 +8,7 @@ preferWorkspacePackages: true
 sharedWorkspaceLockfile: true
 
 allowBuilds:
+  "@parcel/watcher": false
   esbuild: true
   sharp: true
   unrs-resolver: true
