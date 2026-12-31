@@ -36,6 +36,6 @@
     "eslint": "^10.17.0",
     "prisma": "^8.0.1",
     "tsx": "^4.23.18",
-    "typescript": "^6.0.3"
+    "typescript": "^7.1.2"
   }
 }
