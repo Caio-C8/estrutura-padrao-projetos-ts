@@ -34,7 +34,12 @@ No estado atual:
 
 - a API expõe somente `GET /api/health`;
 - não existe módulo de domínio registrado em `AppModule`;
-- `apps/api` usa Zod 4 e `nestjs-zod` 5;
+- a API usa NestJS 12, TypeScript 6, Zod 4 e `nestjs-zod` 5;
+- o CLI compila a API com Rspack e verifica os tipos. A configuração em
+  `apps/api/rspack.config.js` inclui os pacotes internos `@repo/*` no bundle
+  e mantém as dependências externas disponíveis em `node_modules`;
+- o bundle CommonJS carrega os módulos ESM do NestJS pelo Node.js 26.
+  O script de testes ativa `--experimental-vm-modules` apenas no Jest;
 - `ZodValidationPipe` e `ZodSerializerInterceptor` estão registrados
   globalmente;
 - o filtro de exceções produz o formato definido por `RespostaErroSchema`;

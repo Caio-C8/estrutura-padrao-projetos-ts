@@ -26,7 +26,7 @@ confirmação do usuário. O roadmap de CI/CD mantém seu próprio escopo.
 | ------- | ------------------------------------------------------------------------- | ------------ | --------- |
 | STACK-1 | Atualizar runtime Node.js, pnpm, tipos Node e infraestrutura de execução. | Nenhuma      | Concluída |
 | STACK-2 | Atualizar PostgreSQL e Prisma; validar migrations e recuperação.          | STACK-1      | Concluída |
-| STACK-3 | Atualizar NestJS, TypeScript e contratos; adaptar API.                    | STACK-2      | Planejada |
+| STACK-3 | Atualizar NestJS, TypeScript e contratos; adaptar API.                    | STACK-2      | Concluída |
 | STACK-4 | Atualizar Next.js, React e bibliotecas da Web.                            | STACK-3      | Planejada |
 | STACK-5 | Atualizar e validar ferramentas de qualidade e testes.                    | STACK-4      | Planejada |
 | STACK-6 | Tratar vulnerabilidades transitivas remanescentes.                        | STACK-5      | Planejada |
@@ -120,6 +120,52 @@ validar a combinação com o Node.js 26.15.1.
   verificação e nova pré-visualização sem pendências foram aprovadas
   usando PostgreSQL 19 e a imagem de migration já construída na STACK-2.
   Somente os recursos desse teste foram descartados.
+
+## STACK-3 - NestJS, TypeScript e contratos
+
+- NestJS Common, Core, Testing e Platform Express passaram de `11.1.28` para
+  `12.8.0`. Config passou de `4.0.4` para `12.1.2` e o CLI de `11.0.24` para
+  `12.1.0`. A API mantém a validação de ambiente com Zod e o callback
+  `validate`. RxJS `7.8.2` e `reflect-metadata` `0.2.2` continuam compatíveis.
+- TypeScript `5.9.3` → `6.0.3` nos seis projetos. A linha 6 atende ao CLI,
+  ao `typescript-eslint` `8.63.0` (limite inferior a 6.1) e ao `ts-jest`
+  `29.4.11` (limite inferior a 7). Reavaliar a linha 7 na STACK-5.
+- Zod `4.5.4` → `4.6.7` na API, na Web e em `@repo/contracts`.
+  `nestjs-zod` passou de `5.5.0` para `5.7.0`. Os testes confirmaram os
+  contratos de paginação, respostas e erros. O pacote de contratos segue
+  independente de `@repo/database`.
+- O [guia de migração do NestJS](https://docs.nestjs.com/migration-guide)
+  recomenda Rspack. A API usa `@rspack/core` `2.4.0` com verificação de tipos
+  pelo CLI. O bundle CommonJS incorpora `@repo/*` e o Node.js 26 carrega
+  o NestJS em ESM. O Jest 30.4.2 precisou de `--experimental-vm-modules` para
+  executar os testes. A flag se aplica somente ao script de testes da API.
+- `@nestjs/schematics` foi fixado em `12.0.17` dentro da faixa do CLI.
+  A versão `12.1.0` traz Angular DevKit `22.3.0`, que exige `chokidar` 6
+  quando presente. O CLI instala `chokidar` 5. A versão escolhida usa
+  Angular DevKit `22.2.7`, igual ao CLI. Revisar o pin na próxima atualização.
+
+### Validações e pendências
+
+- Node.js `26.15.1` e pnpm `12.31.0`. Instalação com `--frozen-lockfile`
+  e `--strict-peer-dependencies`, `pnpm check` e `pnpm build` aprovados.
+  Passaram 37 testes da API, 17 de contratos, 26 da Web, 2 do banco e 4 de
+  backup. Os 37 testes da API passaram novamente após a atualização transitiva.
+- Os seis testes Playwright passaram após instalar o Chromium exigido pela
+  suíte. A primeira execução passou nos dois testes HTTP e falhou nos quatro
+  testes que precisavam do navegador.
+- Builds Docker da API e da Web aprovados. Em container isolado, a API
+  retornou 200 em `/api/health` e 404 em rota inexistente, com o mesmo ID no
+  corpo do erro e no cabeçalho. O CI remoto permanece pendente.
+- Auditoria de 31/12/2026 antes da fase (low/moderate/high/critical)
+  12/67/67/10. Após a fase, 11/63/56/10 no workspace e 3/40/25/7 com
+  `--prod`. A auditoria de produção não apontou caminhos via NestJS.
+- O pnpm resolveu `body-parser` `2.4.0` para Express `5.3.0` da API e
+  `fast-uri` `3.1.9` para o DevKit dentro das faixas aceitas. A cadeia
+  `shadcn` → `@modelcontextprotocol/sdk` ainda traz Zod 3 e Express
+  `5.2.1` com `body-parser` `2.3.0`. Revisar na STACK-4.
+- O CLI fixa `minimatch` `11.0.10`, com alertas de severidade baixa e
+  moderada. Acompanhar a atualização do CLI e tratar as transitivas restantes
+  na STACK-6, incluindo `tar` da STACK-2. A nova tag depende dessa revisão.
 
 ## Critérios de conclusão
 

@@ -47,7 +47,7 @@ também deve ser derivado do schema compartilhado correspondente.
 
 O baseline atual não instala `@nestjs/swagger`. Por isso, controllers usam
 `@ZodSerializerDto` para declarar o schema de serialização e `@HttpCode` para
-declarar o status separadamente. No `nestjs-zod` 5.5, `@ZodResponse` também
+declarar o status separadamente. No `nestjs-zod` 5.7, `@ZodResponse` também
 registra metadados OpenAPI e exige `@nestjs/swagger` em runtime; ele só deve
 substituir essa combinação quando Swagger/OpenAPI for adotado conscientemente.
 O tipo de retorno explícito, derivado do contrato, mantém a verificação estática
