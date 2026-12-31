@@ -41,6 +41,12 @@ vista pelo navegador no host, como `http://localhost:3100`. O
 e o volume nomeado do PostgreSQL permanecem isolados mesmo com as mesmas portas
 internas.
 
+O volume lógico `database_data` recebe, por padrão, o nome físico
+`<COMPOSE_PROJECT_NAME>_database_data`. Somente desenvolvimento publica a porta
+do PostgreSQL em localhost. Em staging e produção, as migrations são
+executadas pelo serviço `migrate` na rede interna, conforme o
+[fluxo de evolução do banco](./database-workflow.md).
+
 Para uso somente local, prefira `BIND_ADDRESS=127.0.0.1`. Em um deploy real,
 substitua `WEB_URL` e `CORS_ORIGINS` pelo domínio HTTPS público e mantenha as
 portas dos containers protegidas por proxy reverso, ingress ou pela plataforma.

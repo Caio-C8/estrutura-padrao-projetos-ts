@@ -11,30 +11,29 @@ Não use esse diretório para duplicar tipos de request ou response de
 
 ## Manter query e payload alinhados
 
-Defina a seleção Prisma uma vez e derive o tipo dela:
+O Prisma ORM 8 gera `Models` e `Contract` em `contract.d.ts`. Quando um projeto
+adicionar modelos reais, exporte do `@repo/database` os tipos de persistência
+necessários. Por exemplo, para `Recurso` com relações `categoria` e `itens`:
 
 ```ts
-import { Prisma } from "@repo/database";
+import type { Scalars, Shape } from "@prisma/orm-postgres/components/runtime";
+import type { Models } from "../prisma/contract.d.js";
 
-export const recursoCompletoArgs = {
-  include: {
-    categoria: true,
-    itens: true,
-  },
-} satisfies Prisma.RecursoDefaultArgs;
-
-export type RecursoCompleto = Prisma.RecursoGetPayload<
-  typeof recursoCompletoArgs
+export type Recurso = Scalars<Models.public_Recurso>;
+export type RecursoCompleto = Shape<
+  Models.public_Recurso,
+  { "+": "categoria" | "itens" }
 >;
 ```
 
-O repository deve reutilizar `recursoCompletoArgs`. Isso evita que o tipo diga
-que uma relação existe enquanto a query deixa de carregá-la.
+O repository usa `include()` para carregar as relações exigidas pelo payload.
+Para um payload derivado diretamente da consulta, use `ResultType` ou
+`Awaited<ReturnType<...>>` conforme a forma da consulta. O tipo não remove
+campos da resposta real: selecione explicitamente os campos necessários.
 
-O namespace `Prisma` e o `PrismaClient` são exportados por `@repo/database`.
-Quando models reais forem adicionados, exporte somente os tipos que os
-consumidores realmente precisarem. A API não importa diretamente de
-`@prisma/client`.
+`@repo/database` exporta a fábrica e `DatabaseClient`. A base não tem tipos de
+domínio. A API deve importar os tipos necessários do pacote de banco, não de
+dependências internas do ORM. Consulte a [referência de tipos do Prisma 8](https://www.prisma.io/docs/orm/fundamentals/types).
 
 ## Responsabilidade do mapper
 
@@ -97,7 +96,7 @@ deve sair na resposta.
 - métodos adicionais são permitidos quando representam outra resposta concreta,
   e não apenas uma variação hipotética.
 
-Datas, `Decimal`, `BigInt`, enums e outros valores que não atravessam JSON da
+Datas, valores `Temporal`, decimais, `BigInt`, enums e outros valores que não atravessam JSON da
 mesma forma que existem no Prisma devem ser convertidos conforme o schema de
 response. Não faça conversões implícitas fora do mapper.
 

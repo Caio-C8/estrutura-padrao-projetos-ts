@@ -34,7 +34,12 @@ No estado atual:
 
 - a API expõe somente `GET /api/health`;
 - não existe módulo de domínio registrado em `AppModule`;
-- `apps/api` usa Zod 4 e `nestjs-zod` 5;
+- a API usa NestJS 12, TypeScript 6, Zod 4 e `nestjs-zod` 5;
+- o CLI compila a API com Rspack e verifica os tipos. A configuração em
+  `apps/api/rspack.config.js` inclui os pacotes internos `@repo/*` no bundle
+  e mantém as dependências externas disponíveis em `node_modules`;
+- o bundle CommonJS carrega os módulos ESM do NestJS pelo Node.js 26.
+  Nos testes, Vitest e SWC preservam os metadados dos decorators do NestJS;
 - `ZodValidationPipe` e `ZodSerializerInterceptor` estão registrados
   globalmente;
 - o filtro de exceções produz o formato definido por `RespostaErroSchema`;
@@ -45,7 +50,7 @@ No estado atual:
 - `DatabaseModule` cria, exporta e encerra um único Prisma Client quando um
   módulo consumidor o importa;
 - a base vazia não importa `DatabaseModule` diretamente em `AppModule`;
-- o schema Prisma não contém models de domínio;
+- o contrato Prisma ORM 8 não contém models de domínio;
 - testes unitários cobrem filtro e middleware, e testes E2E cobrem health,
   request ID, erro público e CORS.
 
@@ -63,7 +68,7 @@ Antes de desenvolver rotas de um domínio:
    `@repo/contracts`;
 2. confirme que os tipos de input e output foram derivados desses schemas;
 3. confirme que o model e os tipos necessários existem no Prisma;
-4. confirme que o Prisma Client foi gerado;
+4. confirme que os artefatos do contrato Prisma foram emitidos;
 5. confirme que `DatabaseModule` pode ser importado pelo módulo do domínio;
 6. confirme que os controles de acesso e limites da rota foram decididos.
 

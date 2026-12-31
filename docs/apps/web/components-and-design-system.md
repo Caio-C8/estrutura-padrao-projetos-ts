@@ -72,6 +72,11 @@ dependências e estilos sem consumidor.
 
 ### Estado implementado
 
+O CSS global importa `shadcn/tailwind.css` e `tw-animate-css` junto ao
+Tailwind CSS. O pacote `shadcn` fornece esse CSS e a CLI. Atualizar a
+dependência preserva os componentes locais em `components/ui`. Revise as
+alterações nas primitives separadamente ao usar a CLI para regenerá-las.
+
 `components.json` usa o estilo `radix-nova`, Tailwind CSS 4, CSS variables,
 ícones Lucide e aliases locais. A base preserva as primitives genéricas
 `AlertDialog`, `Alert`, `Badge`, `Button`, `Checkbox`, `Dialog`, `Field`,

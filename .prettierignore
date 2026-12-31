@@ -3,3 +3,7 @@ node_modules
 dist
 coverage
 pnpm-lock.yaml
+# Artefatos determinísticos produzidos pelo Prisma ORM 8.
+packages/database/prisma/contract.json
+packages/database/prisma/contract.d.ts
+packages/database/migrations/**

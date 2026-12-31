@@ -4,12 +4,15 @@ Este diretório documenta o padrão de desenvolvimento de `apps/web`.
 
 ## Objetivo
 
-A aplicação usa Next.js com App Router e começa sem domínio de negócio. O
-projeto derivado adiciona páginas e features conforme requisitos concretos,
-preservando as fronteiras entre UI, contratos e integração HTTP.
+A aplicação usa Next.js 16 com App Router e React 19. A base começa sem
+domínio de negócio. O projeto derivado adiciona páginas e features conforme
+requisitos concretos, preservando as fronteiras entre UI, contratos e
+integração HTTP.
 
 ## Estado atual
 
+- desenvolvimento e build usam Webpack com a flag `--webpack`. O build
+  gera a saída `standalone` usada pelo servidor local e pelo Docker;
 - `/` apresenta a base e links para os health checks;
 - `/api/health` verifica o processo Web;
 - `/api/backend/:path*` encaminha chamadas para a API por

@@ -54,7 +54,7 @@ Performance de desenvolvimento também precisa de regressão visível. Acompanhe
 O build não armazena `.next/cache` nem `.next/dev` no cache do Turborepo. O
 typecheck da Web não é cacheado porque `next typegen` precisa gerar tipos locais
 antes de `tsc`; os checks restantes continuam usando o grafo e o cache do Turbo.
-A geração do Prisma Client é explícita e não é cacheada. Veja
+A emissão do contrato Prisma é explícita e não é cacheada. Veja
 [CI](../ci-cd/ci.md) para os comandos e a ordem de execução.
 
 ### Artefato standalone do Next.js

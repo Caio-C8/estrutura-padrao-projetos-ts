@@ -35,10 +35,10 @@ export class DatabaseModule implements OnModuleInit, OnModuleDestroy {
   ) {}
 
   async onModuleInit(): Promise<void> {
-    await this.database.$connect();
+    await this.database.connect();
   }
 
   async onModuleDestroy(): Promise<void> {
-    await this.database.$disconnect();
+    await this.database.close();
   }
 }

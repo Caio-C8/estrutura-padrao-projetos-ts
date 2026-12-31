@@ -32,7 +32,7 @@ atualizações.
 
 ## Dependências que a base preserva
 
-O schema Prisma começa sem models de domínio. `DatabaseModule` e a fábrica do
+O contrato Prisma começa sem models de domínio. `DatabaseModule` e a fábrica do
 Prisma Client permanecem disponíveis para módulos persistentes, que importam
 `DatabaseModule` explicitamente. A base vazia não o importa em `AppModule`:
 `GET /api/health` é um liveness check e não consulta PostgreSQL. Ao adicionar

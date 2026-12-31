@@ -8,9 +8,9 @@ resposta HTTP.
 
 Um repository pode usar recursos nativos da consulta, como:
 
-- `where`, `select` e `include`;
-- `orderBy`;
-- `skip`, `take` e cursores;
+- `where()`, `select()` e `include()`;
+- `orderBy()`;
+- `offset()`, `limit()` e cursores;
 - `count`, agregações e transações, quando o padrão transacional do projeto já
   estiver definido.
 
@@ -25,41 +25,27 @@ Não deve:
 
 ## Tipos de entrada e retorno
 
-Use tipos gerados pelo Prisma quando eles expressarem corretamente a operação:
+O Prisma ORM 8 utiliza uma API fluente e tipos derivados do contrato emitido.
+Use tipos exportados pelo pacote de banco quando representarem corretamente a
+operação; preserve o vínculo entre a seleção e o resultado. Por exemplo, para
+um model `Recurso` com chave `id`:
 
 ```ts
-import type { Prisma, Recurso } from "@repo/database";
-
-create(data: Prisma.RecursoCreateInput): Promise<Recurso>;
-
-findUnique(
-  where: Prisma.RecursoWhereUniqueInput,
-): Promise<Recurso | null>;
-
-count(args: Prisma.RecursoCountArgs): Promise<number>;
-```
-
-Para consultas que carregam relações, retorne o payload nomeado no diretório
-`types` e reutilize os mesmos argumentos Prisma que originaram o tipo:
-
-```ts
-async findCompleteById(id: string): Promise<RecursoCompleto | null> {
-  return this.prisma.recurso.findUnique({
-    where: { id },
-    ...recursoCompletoArgs,
-  });
+async findById(id: number) {
+  return this.prisma.orm.public.Recurso.whereUnique({ id }).first();
 }
 ```
 
-Tenha cuidado com argumentos amplos como `Prisma.RecursoFindManyArgs`: `select`
-e `include` alteram o formato do resultado. Quando o método aceita essas opções,
-preserve essa relação no tipo genérico ou restrinja os argumentos à consulta que
-o método realmente suporta.
+`first()` retorna `null` quando não há resultado. O método `whereUnique()`
+expressa uma consulta por chave única. Para consultas com relações, derive o
+payload da seleção ou utilize `Shape` conforme [tipos e mappers](./types-and-mappers.md).
+Não repasse argumentos de filtro externos sem validação nem use operações
+sem limite inadvertidamente.
 
 ## Injeção do client
 
-O Prisma Client deve ser criado uma vez pelo módulo de infraestrutura e
-injetado nos repositories. Não execute `new PrismaClient()` dentro de cada
+O cliente Prisma deve ser criado uma vez pelo módulo de infraestrutura e
+injetado nos repositories. Não execute `createDatabaseClient()` dentro de cada
 repository.
 
 Exemplo conceitual:

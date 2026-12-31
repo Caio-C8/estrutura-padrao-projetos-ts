@@ -1,3 +1,4 @@
+import { describe, expect, it, vi } from "vitest";
 import * as z from "zod";
 import {
   CABECALHO_REQUISICAO_ID,
@@ -9,9 +10,9 @@ describe("requisicaoIdMiddleware", () => {
   it("gera um UUID e o adiciona à request e à response", () => {
     const request: RequisicaoComId = {};
     const response = {
-      setHeader: jest.fn(),
+      setHeader: vi.fn(),
     };
-    const next = jest.fn();
+    const next = vi.fn();
 
     requisicaoIdMiddleware(request, response, next);
 
@@ -34,9 +35,9 @@ describe("requisicaoIdMiddleware", () => {
     };
 
     const response = {
-      setHeader: jest.fn(),
+      setHeader: vi.fn(),
     };
-    const next = jest.fn();
+    const next = vi.fn();
 
     requisicaoIdMiddleware(request, response, next);
 

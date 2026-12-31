@@ -19,7 +19,7 @@ jobs:
     env:
       NODE_ENV: test
       APP_ENV: test
-      DATABASE_URL: postgresql://test:test@localhost:5432/test?schema=public
+      DATABASE_URL: postgresql://test:test@localhost:5432/test
       NEXT_PUBLIC_APP_ENV: test
       NEXT_TELEMETRY_DISABLED: "1"
 
@@ -56,8 +56,10 @@ jobs:
       - name: Check formatting
         run: pnpm format:check
 
-      - name: Generate Prisma Client
-        run: pnpm db:generate
+      - name: Emit and check Prisma contract
+        run: |
+          pnpm db:generate
+          git diff --exit-code -- packages/database/prisma/contract.json packages/database/prisma/contract.d.ts
 
       - name: Lint
         run: pnpm lint

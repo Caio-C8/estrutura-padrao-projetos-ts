@@ -9,6 +9,7 @@ Os documentos abaixo tratam de decisões transversais e permanecem na raiz:
 
 - [Arquitetura da base](./architecture.md);
 - [Ambientes](./environments.md);
+- [Evolução do banco e migrations](./database-workflow.md);
 - [CI/CD](./ci-cd/README.md);
 - [Backup e restauração](./backup-and-restore.md);
 - [Como adicionar aplicações e pacotes](./adding-apps.md);

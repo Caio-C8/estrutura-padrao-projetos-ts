@@ -7,6 +7,15 @@ import {
 import type { HttpAdapterHost } from "@nestjs/core";
 import { RespostaErroSchema, type RespostaErro } from "@repo/contracts";
 import { ZodSerializationException, ZodValidationException } from "nestjs-zod";
+import {
+  beforeEach,
+  describe,
+  expect,
+  it,
+  type Mock,
+  type MockInstance,
+  vi,
+} from "vitest";
 import * as z from "zod";
 import { ApiExceptionFilter } from "../api-exception.filter";
 
@@ -17,9 +26,9 @@ type RequisicaoTeste = {
 };
 
 type HttpAdapterMock = {
-  reply: jest.Mock;
-  isHeadersSent: jest.Mock;
-  end: jest.Mock;
+  reply: Mock;
+  isHeadersSent: Mock;
+  end: Mock;
 };
 
 function criarArgumentsHost(
@@ -27,9 +36,9 @@ function criarArgumentsHost(
   response: object,
 ): ArgumentsHost {
   return {
-    switchToHttp: jest.fn().mockReturnValue({
-      getRequest: jest.fn().mockReturnValue(request),
-      getResponse: jest.fn().mockReturnValue(response),
+    switchToHttp: vi.fn().mockReturnValue({
+      getRequest: vi.fn().mockReturnValue(request),
+      getResponse: vi.fn().mockReturnValue(response),
     }),
   } as unknown as ArgumentsHost;
 }
@@ -37,28 +46,24 @@ function criarArgumentsHost(
 describe("ApiExceptionFilter", () => {
   let filter: ApiExceptionFilter;
   let httpAdapter: HttpAdapterMock;
-  let loggerErrorSpy: jest.SpyInstance;
+  let loggerErrorSpy: MockInstance;
 
   beforeEach(() => {
     httpAdapter = {
-      reply: jest.fn(),
-      isHeadersSent: jest.fn().mockReturnValue(false),
-      end: jest.fn(),
+      reply: vi.fn(),
+      isHeadersSent: vi.fn().mockReturnValue(false),
+      end: vi.fn(),
     };
 
     const httpAdapterHost = {
       httpAdapter,
     } as unknown as HttpAdapterHost;
 
-    loggerErrorSpy = jest
+    loggerErrorSpy = vi
       .spyOn(Logger.prototype, "error")
       .mockImplementation(() => undefined);
 
     filter = new ApiExceptionFilter(httpAdapterHost);
-  });
-
-  afterEach(() => {
-    jest.restoreAllMocks();
   });
 
   function executarFiltro(

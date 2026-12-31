@@ -1,9 +1,9 @@
-FROM node:24.19.0-alpine AS base
+FROM node:26.15.1-alpine AS base
 
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 
-RUN corepack enable
+RUN npm install --global pnpm@12.31.0 --no-audit --no-fund
 WORKDIR /app
 
 FROM base AS dependencies
@@ -12,8 +12,6 @@ COPY . .
 RUN pnpm install --frozen-lockfile
 
 FROM dependencies AS builder
-
-ENV DATABASE_URL="postgresql://build:build@localhost:5432/build?schema=public"
 
 RUN pnpm --filter @repo/database db:generate
 RUN pnpm --filter @repo/api build
