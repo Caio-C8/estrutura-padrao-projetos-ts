@@ -45,11 +45,13 @@ Antes de cada operação:
   (quando publicada) e volume corretos. Cada ambiente tem seu próprio
   projeto Compose e volume. Variáveis já exportadas no shell podem
   prevalecer sobre o arquivo escolhido; não reutilize variáveis de outro
-  ambiente.
+  ambiente. Os scripts do Compose verificam `APP_ENV` e exigem
+  `COMPOSE_PROJECT_NAME` no arquivo do ambiente. Se o shell definir outro
+  nome de projeto, o comando falha antes de chamar o Docker.
 - Preserve o nome lógico `database_data`; o nome físico padrão do volume é
   `<COMPOSE_PROJECT_NAME>_database_data`. Verifique o volume existente antes
   de alterar nomes de projeto, montagens ou versões major.
-- Use `docker compose ... config --quiet` para validar a configuração sem
+- Use `pnpm compose:check:<ambiente>` para validar a configuração sem
   imprimir segredos. Em comandos que precisem de um backup, substitua
   `CAMINHO/DA/PASTA_DO_BACKUP` pelo caminho retornado pelo script.
 - Não use `docker compose down -v` em ambientes com dados a preservar.
@@ -66,18 +68,20 @@ porta publicada no host. Para uma instalação limpa, execute:
 
 ```bash
 pnpm install --frozen-lockfile
-docker compose --env-file .env.development -f compose.yaml -f compose.development.yaml config --quiet
-docker compose --env-file .env.development -f compose.yaml -f compose.development.yaml up -d --wait db
+pnpm compose:check:development
+pnpm infra:development:up
 pnpm db:generate
 pnpm db:migrate:development
 pnpm db:verify:development
 pnpm dev
 ```
 
-O comando `pnpm infra:development:up` também inicia apenas o banco, mas
-aguarde ele ficar saudável antes de aplicar migrations. A base inclui uma
-migration inicial sem entidades de domínio: não planeje outra só para
-recriar o banco. Se o projeto tiver seed, execute intencionalmente
+O comando `pnpm infra:development:up` aguarda o banco ficar saudável.
+Use `pnpm infra:development:status` para consultar o estado e
+`pnpm infra:development:version` para conferir a versão do PostgreSQL.
+`pnpm infra:development:down` para apenas o banco e preserva o volume.
+A base inclui uma migration inicial sem entidades de domínio. Use essa
+migration ao recriar o banco. Se o projeto tiver seed, execute intencionalmente
 `pnpm db:seed:development` após a migration. O seed do template não inclui
 dados de domínio. `pnpm db:studio` permite inspeção local.
 
@@ -108,8 +112,8 @@ dados de domínio. `pnpm db:studio` permite inspeção local.
    da pasta de migration gerada:
 
    ```bash
-   pnpm --filter @repo/database exec prisma migration show NOME_DA_PASTA
-   pnpm exec dotenv -e .env.development -- pnpm --filter @repo/database exec prisma db migrate --dry-run
+   pnpm db:migrate:show NOME_DA_PASTA
+   pnpm db:migrate:dry-run:development
    ```
 
    O dry-run mostra o caminho das migrations, mas não executa operações
@@ -118,8 +122,8 @@ dados de domínio. `pnpm db:studio` permite inspeção local.
    ainda não aplicada e recompile os artefatos:
 
    ```bash
-   pnpm --filter @repo/database exec node migrations/app/NOME_DA_PASTA/migration.ts
-   pnpm --filter @repo/database exec prisma migration show NOME_DA_PASTA
+   pnpm db:migrate:compile NOME_DA_PASTA
+   pnpm db:migrate:show NOME_DA_PASTA
    ```
 
 5. Aplique e verifique o resultado. O comando de desenvolvimento avança
@@ -133,6 +137,9 @@ dados de domínio. `pnpm db:studio` permite inspeção local.
    git status --short
    git diff --check
    ```
+
+   Após versionar os artefatos, use `pnpm db:contract:check` para conferir
+   se a emissão reproduz os dois arquivos do commit atual.
 
 6. Teste as consultas, escritas, regras de integridade e contratos dos
    consumidores afetados. Teste a criação de um banco vazio e a evolução
@@ -161,9 +168,9 @@ que podem já corresponder à próxima release. Valide a configuração e
 construa as imagens a partir do código revisado:
 
 ```bash
-docker compose --env-file .env.staging -f compose.yaml -f compose.staging.yaml config --quiet
-docker compose --env-file .env.staging -f compose.yaml -f compose.staging.yaml build migrate api web
-docker compose --env-file .env.staging -f compose.yaml -f compose.staging.yaml ps -a
+pnpm compose:check:staging
+pnpm stack:staging:build
+pnpm stack:staging:status
 ```
 
 Em uma primeira instalação, inicie o banco vazio com o comando abaixo e
@@ -171,7 +178,7 @@ pule a etapa de backup do ambiente anterior. Em uma atualização, mantenha
 o banco já identificado e saudável; não crie outro inadvertidamente.
 
 ```bash
-docker compose --env-file .env.staging -f compose.yaml -f compose.staging.yaml up -d --wait db
+pnpm infra:staging:up
 ```
 
 Em um ambiente com dados existentes, bloqueie o tráfego, pare API, Web e
@@ -179,7 +186,7 @@ quaisquer outros escritores (workers, jobs e integrações), então faça o
 backup e verifique o caminho retornado:
 
 ```bash
-docker compose --env-file .env.staging -f compose.yaml -f compose.staging.yaml stop web api
+pnpm stack:staging:stop:apps
 pnpm backup:staging
 pnpm backup:verify --from "CAMINHO/DA/PASTA_DO_BACKUP"
 ```
@@ -189,25 +196,23 @@ de migration que foi construída. Se o caminho estiver correto e o backup
 estiver verificado, execute o deploy:
 
 ```bash
-docker compose --env-file .env.staging -f compose.yaml -f compose.staging.yaml run --rm --no-deps -T migrate pnpm --filter @repo/database exec prisma db migrate --dry-run --no-advance-ref
-docker compose --env-file .env.staging -f compose.yaml -f compose.staging.yaml up -d --wait --no-build
-docker compose --env-file .env.staging -f compose.yaml -f compose.staging.yaml ps -a
-docker compose --env-file .env.staging -f compose.yaml -f compose.staging.yaml logs migrate
-docker compose --env-file .env.staging -f compose.yaml -f compose.staging.yaml run --rm --no-deps -T migrate pnpm --filter @repo/database db:verify
+pnpm db:migrate:dry-run:staging
+pnpm stack:staging:start
+pnpm stack:staging:status
+pnpm stack:staging:logs:migrate
+pnpm db:verify:staging
 ```
 
 O serviço `migrate` executa `prisma db migrate --no-advance-ref` seguido de
 `prisma db verify`. A API depende do sucesso desse serviço e a Web depende
-da saúde da API. Confira `migrate` com saída zero, os demais serviços
-saudáveis e os endpoints. Com as portas padrão, em Bash:
+da saúde da API. Confira `migrate` com saída zero e os demais serviços saudáveis.
+Valide os endpoints pelas portas publicadas:
 
 ```bash
-curl -f http://127.0.0.1:3101/api/health
-curl -f http://127.0.0.1:3100/api/health
+pnpm stack:staging:health
 ```
 
-No Windows PowerShell, use `curl.exe` em vez de `curl`. Ajuste as portas
-ou domínios conforme o ambiente. Valide também casos reais de leitura e
+Valide também casos reais de leitura e
 escrita, dados migrados e desempenho; health checks não provam que a
 aplicação consegue operar com todos os dados. Só depois libere o tráfego e
 aprove a versão para produção.
@@ -223,22 +228,22 @@ Registre também a revisão e as imagens atualmente implantadas antes de
 atualizar o código ou a tag.
 
 ```bash
-docker compose --env-file .env.production -f compose.yaml -f compose.production.yaml config --quiet
-docker compose --env-file .env.production -f compose.yaml -f compose.production.yaml build migrate api web
-docker compose --env-file .env.production -f compose.yaml -f compose.production.yaml ps -a
+pnpm compose:check:production
+pnpm stack:production:build
+pnpm stack:production:status
 ```
 
 Somente para a primeira instalação, inicie o banco vazio:
 
 ```bash
-docker compose --env-file .env.production -f compose.yaml -f compose.production.yaml up -d --wait db
+pnpm infra:production:up
 ```
 
 Para uma atualização, confirme que o banco existente está saudável, bloqueie
 o tráfego e todas as escritas e crie um backup verificado:
 
 ```bash
-docker compose --env-file .env.production -f compose.yaml -f compose.production.yaml stop web api
+pnpm stack:production:stop:apps
 pnpm backup:production
 pnpm backup:verify --from "CAMINHO/DA/PASTA_DO_BACKUP"
 ```
@@ -247,18 +252,17 @@ Se todas as verificações passarem, pré-visualize e aplique somente as
 migrations versionadas:
 
 ```bash
-docker compose --env-file .env.production -f compose.yaml -f compose.production.yaml run --rm --no-deps -T migrate pnpm --filter @repo/database exec prisma db migrate --dry-run --no-advance-ref
-docker compose --env-file .env.production -f compose.yaml -f compose.production.yaml up -d --wait --no-build
-docker compose --env-file .env.production -f compose.yaml -f compose.production.yaml ps -a
-docker compose --env-file .env.production -f compose.yaml -f compose.production.yaml logs migrate
-docker compose --env-file .env.production -f compose.yaml -f compose.production.yaml run --rm --no-deps -T migrate pnpm --filter @repo/database db:verify
+pnpm db:migrate:dry-run:production
+pnpm stack:production:start
+pnpm stack:production:status
+pnpm stack:production:logs:migrate
+pnpm db:verify:production
 ```
 
-Com portas padrão, em Bash (ou `curl.exe` no Windows):
+Confira os endpoints pelas portas publicadas:
 
 ```bash
-curl -f http://127.0.0.1:3201/api/health
-curl -f http://127.0.0.1:3200/api/health
+pnpm stack:production:health
 ```
 
 Confira dados, casos funcionais, logs e métricas antes de liberar o tráfego.
@@ -272,10 +276,12 @@ os passos são separados para permitir revisar e validar antes de iniciar
 as imagens; não é necessário executar os atalhos depois.
 
 Os scripts `pnpm db:migrate:staging` e `pnpm db:migrate:production` aplicam
-e verificam migrations **a partir do host**. Use-os apenas em projetos cujo
-banco seja acessível de forma intencional e segura a partir do host, com
-`DATABASE_URL` correto. O DNS `db` do template só funciona na rede Docker;
-não publique o banco apenas para executar esses comandos.
+e verificam migrations em um container temporário do serviço `migrate`.
+Eles usam a imagem já construída, o banco ativo na rede interna e
+`--no-advance-ref`. O Compose remove o container ao terminar. Esses comandos
+servem para aplicar migrations separadamente, após a mesma revisão, pausa
+das escritas, backup e prévia do deploy. No fluxo acima, o próprio
+`stack:<ambiente>:start` executa o serviço `migrate` antes de liberar a API.
 
 ## Falhas, recuperação e evolução sem indisponibilidade
 

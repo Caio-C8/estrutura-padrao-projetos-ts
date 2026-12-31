@@ -13,6 +13,41 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Scan commit history for secrets
+        run: bash scripts/ci/scan-secrets.sh HEAD
+
+  dependencies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Audit dependencies
+        run: pnpm --config.verifyDepsBeforeRun=false run audit:dependencies
+
   validate:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -50,6 +85,12 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
 
+      - name: Check Node.js and platform compatibility
+        run: pnpm audit engines
+
+      - name: Validate Compose examples
+        run: pnpm --config.verifyDepsBeforeRun=false run compose:check
+
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
@@ -57,9 +98,7 @@ jobs:
         run: pnpm format:check
 
       - name: Emit and check Prisma contract
-        run: |
-          pnpm db:generate
-          git diff --exit-code -- packages/database/prisma/contract.json packages/database/prisma/contract.d.ts
+        run: pnpm db:contract:check
 
       - name: Lint
         run: pnpm lint
@@ -79,16 +118,16 @@ jobs:
         run: pnpm build
 
       - name: Install Playwright browser
-        run: pnpm --filter @repo/web exec playwright install --with-deps chromium
+        run: pnpm test:e2e:install --with-deps
 
       - name: End-to-end tests
         env:
           NODE_ENV: production
           PLAYWRIGHT_SKIP_BUILD: "1"
-        run: pnpm --filter @repo/web test:e2e
+        run: pnpm test:e2e
 
   ci-gate:
-    needs: [validate]
+    needs: [secrets, dependencies, validate]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5

@@ -7,15 +7,17 @@ pushes na `main`. A concorrência cancela execuções anteriores do mesmo ref e
 workflow, sem interferir em PRs distintos. Não use essa política de
 cancelamento automático em operações de deploy ou migrations reais.
 
-| Job        | Responsabilidade                                                                        |
-| ---------- | --------------------------------------------------------------------------------------- |
-| `validate` | Valida workflows, formatação, contrato Prisma, lint, tipos, testes, build e Playwright. |
-| `ci-gate`  | Exige `success` de todos os jobs obrigatórios declarados em `needs`.                    |
+| Job            | Responsabilidade                                                                                                  |
+| -------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `secrets`      | Verifica o histórico alcançável pelo commit em análise com Gitleaks.                                              |
+| `dependencies` | Audita dependências de produção e desenvolvimento a partir do lockfile.                                           |
+| `validate`     | Valida workflows, compatibilidade, Compose, formatação, contrato Prisma, lint, tipos, testes, build e Playwright. |
+| `ci-gate`      | Exige `success` de todos os jobs obrigatórios declarados em `needs`.                                              |
 
 Ao adicionar um job obrigatório, inclua-o no `needs` de `ci-gate`. A verificação
 final não considera jobs ignorados, cancelados ou com falha como aprovados.
-O check estável `ci-gate` é a referência proposta para a proteção da `main`;
-as regras administrativas do GitHub devem ser configuradas separadamente.
+O ruleset da `main` exige o check `ci-gate`. A configuração administrativa
+fica no GitHub.
 
 O CI usa `contents: read`, checkout sem persistência de credenciais e actions
 fixadas pelo SHA completo do commit, com a versão correspondente em comentário.
@@ -40,26 +42,39 @@ Cada etapa do workflow tem um comando próprio para facilitar o diagnóstico e
 preservar o cache de dependências dentro de um único job:
 
 ```bash
+pnpm audit engines
+pnpm --config.verifyDepsBeforeRun=false run compose:check
 pnpm install --frozen-lockfile
 pnpm format:check
-pnpm db:generate
+pnpm db:contract:check
 pnpm lint
 pnpm typecheck
 pnpm test
 pnpm test:backup
 pnpm build
-pnpm --filter @repo/web test:e2e
+pnpm test:e2e:install --with-deps
+pnpm test:e2e
 ```
 
 O `pnpm check` combina as verificações rápidas, incluindo emissão do contrato
 Prisma, testes de backup e formatação, para uso local. Não inclui build,
 Playwright ou actionlint. `pnpm test` cobre os testes de aplicações e packages,
-incluindo os testes HTTP da API com Supertest, sem os testes de backup.
+exceto os testes de backup. A API usa Vitest, com Supertest nos testes HTTP.
 
 Após instalar dependências ou mudar `contract.prisma`, execute `pnpm db:generate`
-antes de lint, typecheck, testes ou build que dependam do cliente. A emissão
-é offline e não é repetida dentro do typecheck do banco. O CI também confere
-se `contract.json` e `contract.d.ts` versionados estão atualizados.
+antes de lint, typecheck, testes ou build que dependam do contrato. O Prisma 8
+executa `prisma contract emit` offline. O script `pnpm db:contract:check`
+emite o contrato e usa `git diff --exit-code HEAD` para comparar
+`contract.json` e `contract.d.ts` com o commit atual. O `pnpm check`
+apenas emite o contrato, permitindo trabalhar em mudanças ainda em revisão.
+
+O `pnpm audit engines` consulta o lockfile para conferir a compatibilidade
+com o Node.js e a plataforma do runner. O `pnpm compose:check` valida os
+três ambientes com `docker compose config --quiet` e os arquivos
+`.env.*.example`, sem iniciar serviços. O CI desativa a instalação automática
+do pnpm nessa etapa para executar a instalação congelada no passo seguinte.
+Para conferir o arquivo local, use `pnpm compose:check:development`, `pnpm compose:check:staging` ou
+`pnpm compose:check:production`.
 
 O CI utiliza `APP_ENV=test`, `NEXT_PUBLIC_APP_ENV=test` e uma URL PostgreSQL
 fictícia, sem iniciar um banco. `NODE_ENV=test` é usado nas verificações e
@@ -67,9 +82,15 @@ fictícia, sem iniciar um banco. `NODE_ENV=test` é usado nas verificações e
 o build standalone feito no job; a execução local constrói por padrão. Consulte
 os [testes da Web](../apps/web/testing-and-workflow.md) para opções de execução.
 
+Os jobs de segurança executam em paralelo com `validate`. A auditoria usa
+`pnpm audit:dependencies` sem instalar dependências, a partir do lockfile
+(`--config.verifyDepsBeforeRun=false` desativa a instalação automática do pnpm 12).
+Consulte [segurança](./security.md) para os critérios bloqueantes, a verificação
+periódica e a configuração administrativa do GitHub.
+
 O CI não valida ainda a inicialização da stack Docker, as migrations em um
-banco real, backup/restauração integrada ou scanners de segurança. Não confunda
-health checks e testes sem banco com essas verificações.
+banco real, backup/restauração integrada ou a segurança das imagens de container.
+Não confunda health checks e testes sem banco com essas verificações.
 
 ## Auditoria de dependências
 
