@@ -7,12 +7,12 @@ pushes na `main`. A concorrência cancela execuções anteriores do mesmo ref e
 workflow, sem interferir em PRs distintos. Não use essa política de
 cancelamento automático em operações de deploy ou migrations reais.
 
-| Job            | Responsabilidade                                                                        |
-| -------------- | --------------------------------------------------------------------------------------- |
-| `secrets`      | Verifica o histórico alcançável pelo commit em análise com Gitleaks.                    |
-| `dependencies` | Audita dependências de produção e desenvolvimento a partir do lockfile.                 |
-| `validate`     | Valida workflows, formatação, contrato Prisma, lint, tipos, testes, build e Playwright. |
-| `ci-gate`      | Exige `success` de todos os jobs obrigatórios declarados em `needs`.                    |
+| Job            | Responsabilidade                                                                                                  |
+| -------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `secrets`      | Verifica o histórico alcançável pelo commit em análise com Gitleaks.                                              |
+| `dependencies` | Audita dependências de produção e desenvolvimento a partir do lockfile.                                           |
+| `validate`     | Valida workflows, compatibilidade, Compose, formatação, contrato Prisma, lint, tipos, testes, build e Playwright. |
+| `ci-gate`      | Exige `success` de todos os jobs obrigatórios declarados em `needs`.                                              |
 
 Ao adicionar um job obrigatório, inclua-o no `needs` de `ci-gate`. A verificação
 final não considera jobs ignorados, cancelados ou com falha como aprovados.
@@ -42,15 +42,18 @@ Cada etapa do workflow tem um comando próprio para facilitar o diagnóstico e
 preservar o cache de dependências dentro de um único job:
 
 ```bash
+pnpm audit engines
+pnpm --config.verifyDepsBeforeRun=false run compose:check
 pnpm install --frozen-lockfile
 pnpm format:check
-pnpm db:generate
+pnpm db:contract:check
 pnpm lint
 pnpm typecheck
 pnpm test
 pnpm test:backup
 pnpm build
-pnpm --filter @repo/web test:e2e
+pnpm test:e2e:install --with-deps
+pnpm test:e2e
 ```
 
 O `pnpm check` combina as verificações rápidas, incluindo emissão do contrato
@@ -60,12 +63,18 @@ exceto os testes de backup. A API usa Vitest, com Supertest nos testes HTTP.
 
 Após instalar dependências ou mudar `contract.prisma`, execute `pnpm db:generate`
 antes de lint, typecheck, testes ou build que dependam do contrato. O Prisma 8
-executa `prisma contract emit` offline. O CI compara os artefatos gerados com
-as versões no Git e falha se houver diferenças em qualquer um deles:
+executa `prisma contract emit` offline. O script `pnpm db:contract:check`
+emite o contrato e usa `git diff --exit-code HEAD` para comparar
+`contract.json` e `contract.d.ts` com o commit atual. O `pnpm check`
+apenas emite o contrato, permitindo trabalhar em mudanças ainda em revisão.
 
-```bash
-git diff --exit-code -- packages/database/prisma/contract.json packages/database/prisma/contract.d.ts
-```
+O `pnpm audit engines` consulta o lockfile para conferir a compatibilidade
+com o Node.js e a plataforma do runner. O `pnpm compose:check` valida os
+três ambientes com `docker compose config --quiet` e os arquivos
+`.env.*.example`, sem iniciar serviços. O CI desativa a instalação automática
+do pnpm nessa etapa para executar a instalação congelada no passo seguinte.
+Para conferir o arquivo local, use `pnpm compose:check:development`, `pnpm compose:check:staging` ou
+`pnpm compose:check:production`.
 
 O CI utiliza `APP_ENV=test`, `NEXT_PUBLIC_APP_ENV=test` e uma URL PostgreSQL
 fictícia, sem iniciar um banco. `NODE_ENV=test` é usado nas verificações e

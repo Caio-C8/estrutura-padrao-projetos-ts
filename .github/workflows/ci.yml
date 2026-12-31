@@ -85,6 +85,12 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
 
+      - name: Check Node.js and platform compatibility
+        run: pnpm audit engines
+
+      - name: Validate Compose examples
+        run: pnpm --config.verifyDepsBeforeRun=false run compose:check
+
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
@@ -92,9 +98,7 @@ jobs:
         run: pnpm format:check
 
       - name: Emit and check Prisma contract
-        run: |
-          pnpm db:generate
-          git diff --exit-code -- packages/database/prisma/contract.json packages/database/prisma/contract.d.ts
+        run: pnpm db:contract:check
 
       - name: Lint
         run: pnpm lint
@@ -114,13 +118,13 @@ jobs:
         run: pnpm build
 
       - name: Install Playwright browser
-        run: pnpm --filter @repo/web exec playwright install --with-deps chromium
+        run: pnpm test:e2e:install --with-deps
 
       - name: End-to-end tests
         env:
           NODE_ENV: production
           PLAYWRIGHT_SKIP_BUILD: "1"
-        run: pnpm --filter @repo/web test:e2e
+        run: pnpm test:e2e
 
   ci-gate:
     needs: [secrets, dependencies, validate]

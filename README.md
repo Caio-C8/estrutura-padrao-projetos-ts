@@ -103,7 +103,8 @@ O Corepack não é mais distribuído junto ao Node.js 26. A instalação do pnpm
 3. Inicie somente o PostgreSQL:
 
    ```bash
-   docker compose --env-file .env.development -f compose.yaml -f compose.development.yaml up -d --wait db
+   pnpm compose:check:development
+   pnpm infra:development:up
    ```
 
 4. Com o banco saudável, emita o contrato do Prisma ORM 8 e aplique a migration inicial (a base não possui tabelas de domínio):
@@ -143,6 +144,7 @@ Troque as credenciais no arquivo criado. O template usa `localhost:3100` para
 permitir a execução simultânea com desenvolvimento. Depois execute:
 
 ```bash
+pnpm compose:check:staging
 pnpm stack:staging:up
 ```
 
@@ -164,7 +166,7 @@ Para teste local simultâneo, o template usa `localhost:3200`. Preencha segredos
 fortes e valide a configuração:
 
 ```bash
-docker compose --env-file .env.production -f compose.yaml -f compose.production.yaml config --quiet
+pnpm compose:check:production
 pnpm stack:production:up
 ```
 
@@ -177,20 +179,28 @@ público. Consulte a [lógica de portas e isolamento dos ambientes](docs/environ
 
 ## Comandos principais
 
-| Comando                            | Finalidade                                                                       |
-| ---------------------------------- | -------------------------------------------------------------------------------- |
-| `pnpm dev`                         | Executa todos os apps que têm script `dev`                                       |
-| `pnpm dev:web` / `pnpm dev:api`    | Executa apenas um app                                                            |
-| `pnpm check`                       | Emite o contrato Prisma, valida formato, lint, tipos e testes (incluindo backup) |
-| `pnpm build:staging`               | Build local com variáveis de homologação                                         |
-| `pnpm build:production`            | Build local com variáveis de produção                                            |
-| `pnpm db:migrate:plan --name nome` | Planeja uma migration para revisão, sem modificar o banco                        |
-| `pnpm db:migrate:development`      | Aplica migrations revisadas em desenvolvimento                                   |
-| `pnpm db:migrate:staging`          | Aplica e verifica migrations via host, se o banco for acessível                  |
-| `pnpm db:migrate:production`       | Aplica e verifica migrations via host, se o banco for acessível                  |
-| `pnpm db:verify:development`       | Confere a assinatura e o schema do banco de desenvolvimento                      |
-| `pnpm db:studio`                   | Abre o Prisma Studio no ambiente local                                           |
-| `pnpm format`                      | Formata arquivos suportados                                                      |
+| Comando                               | Finalidade                                                                       |
+| ------------------------------------- | -------------------------------------------------------------------------------- |
+| `pnpm dev`                            | Executa todos os apps que têm script `dev`                                       |
+| `pnpm dev:web` / `pnpm dev:api`       | Executa apenas um app                                                            |
+| `pnpm check`                          | Emite o contrato Prisma, valida formato, lint, tipos e testes (incluindo backup) |
+| `pnpm build:staging`                  | Build local com variáveis de homologação                                         |
+| `pnpm build:production`               | Build local com variáveis de produção                                            |
+| `pnpm compose:check`                  | Valida os três arquivos Compose com as variáveis dos exemplos                    |
+| `pnpm infra:development:up`           | Inicia o PostgreSQL e aguarda o health check                                     |
+| `pnpm db:contract:check`              | Emite o contrato Prisma e compara os artefatos com o commit atual                |
+| `pnpm db:migrate:plan --name nome`    | Planeja uma migration para revisão, sem modificar o banco                        |
+| `pnpm db:migrate:show <pasta>`        | Exibe as operações e o SQL de uma migration                                      |
+| `pnpm db:migrate:dry-run:development` | Mostra as migrations pendentes em desenvolvimento                                |
+| `pnpm db:migrate:development`         | Aplica migrations revisadas em desenvolvimento                                   |
+| `pnpm db:migrate:staging`             | Aplica e verifica migrations no container do serviço `migrate`                   |
+| `pnpm db:migrate:production`          | Aplica e verifica migrations no container do serviço `migrate`                   |
+| `pnpm db:verify:development`          | Confere a assinatura e o schema do banco de desenvolvimento                      |
+| `pnpm db:studio`                      | Abre o Prisma Studio no ambiente local                                           |
+| `pnpm stack:staging:status`           | Lista os serviços, incluindo a migration concluída                               |
+| `pnpm stack:staging:health`           | Confere os endpoints de saúde da API e da Web                                    |
+| `pnpm test:e2e`                       | Executa os testes Playwright da Web                                              |
+| `pnpm format`                         | Formata arquivos suportados                                                      |
 
 ## Validação local
 
@@ -201,12 +211,16 @@ ativo. A validação das migrations usa o PostgreSQL do ambiente escolhido.
 ```bash
 pnpm audit
 pnpm audit --prod
+pnpm audit engines
+pnpm compose:check
 pnpm check
+pnpm db:contract:check
 pnpm build
-pnpm --filter @repo/web exec playwright install chromium
-pnpm --filter @repo/web test:e2e
+pnpm test:e2e:install
+pnpm test:e2e
 ```
 
+O `pnpm db:contract:check` compara os artefatos com o commit atual.
 O Playwright constrói a Web por padrão. Para reutilizar o build anterior,
 defina `PLAYWRIGHT_SKIP_BUILD=1` no ambiente do processo de teste. Veja
 o [guia de CI](docs/ci-cd/ci.md) e os [testes da Web](docs/apps/web/testing-and-workflow.md).

@@ -43,12 +43,13 @@ estiver configurado. O dump do PostgreSQL representa um instante consistente do
 banco; a cópia dos uploads ocorre depois e não há transação única entre banco e
 arquivos. Sem pausa de escrita, uma referência no banco pode apontar para um
 arquivo ausente ou de outra versão.
-Utilize os comandos abaixo para interromper os serviços necessários de acordo com o ambiente:
+Para parar a Web e a API no Compose, use o comando do ambiente. Pare também
+os processos que rodam no host e os demais escritores do projeto.
 
 ```bash
-docker compose --env-file .env.development -f compose.yaml -f compose.development.yaml stop servico1 servico2
-docker compose --env-file .env.staging -f compose.yaml -f compose.staging.yaml stop servico1 servico2
-docker compose --env-file .env.production -f compose.yaml -f compose.production.yaml stop servico1 servico2
+pnpm stack:development:stop:apps
+pnpm stack:staging:stop:apps
+pnpm stack:production:stop:apps
 ```
 
 Para fazer o backup, execute na raiz do repositório de acordo com o ambiente:
@@ -89,12 +90,13 @@ pnpm backup:verify --from "CAMINHO/DA/PASTA_DO_BACKUP"
 web, API, workers e qualquer outro processo que escreva no banco ou nos uploads;
 mantenha apenas `db` em execução. Faça um backup do estado atual antes. Confirme
 que o banco de destino usa a mesma aplicação e uma versão de schema compatível.
-Utilize os comandos abaixo para interromper os serviços necessários de acordo com o ambiente:
+Para parar a Web e a API no Compose, use o comando do ambiente. Pare também
+os processos que rodam no host e os demais escritores do projeto.
 
 ```bash
-docker compose --env-file .env.development -f compose.yaml -f compose.development.yaml stop servico1 servico2
-docker compose --env-file .env.staging -f compose.yaml -f compose.staging.yaml stop servico1 servico2
-docker compose --env-file .env.production -f compose.yaml -f compose.production.yaml stop servico1 servico2
+pnpm stack:development:stop:apps
+pnpm stack:staging:stop:apps
+pnpm stack:production:stop:apps
 ```
 
 Depois da restauração e da conferência, inicie novamente os processos da
@@ -156,10 +158,10 @@ scripts e confirmações pelo ambiente correspondente.
    e faça o backup:
 
    ```bash
-   docker compose --env-file .env.staging -f compose.yaml -f compose.staging.yaml stop web api
+   pnpm stack:staging:stop:apps
    pnpm backup:staging
    pnpm backup:verify --from "CAMINHO/DA/PASTA_DO_BACKUP"
-   docker compose --env-file .env.staging -f compose.yaml -f compose.staging.yaml down
+   pnpm stack:staging:down
    ```
 
    Se a versão anterior não possuir esses scripts, providencie um dump
@@ -185,10 +187,10 @@ scripts e confirmações pelo ambiente correspondente.
    somente o banco de destino e valide a versão e o volume montado:
 
    ```bash
-   docker compose --env-file .env.staging -f compose.yaml -f compose.staging.yaml config --quiet
-   docker compose --env-file .env.staging -f compose.yaml -f compose.staging.yaml up -d --wait db
-   docker compose --env-file .env.staging -f compose.yaml -f compose.staging.yaml exec db postgres --version
-   docker compose --env-file .env.staging -f compose.yaml -f compose.staging.yaml ps db
+   pnpm compose:check:staging
+   pnpm infra:staging:up
+   pnpm infra:staging:version
+   pnpm infra:staging:status
    ```
 
    Compare os mounts do container com `docker inspect ID_DO_CONTAINER`.

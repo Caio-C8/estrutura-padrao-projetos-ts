@@ -126,13 +126,13 @@ pnpm format:check
 Para instalar o Chromium do Playwright em uma máquina nova:
 
 ```bash
-pnpm --filter @repo/web exec playwright install chromium
+pnpm test:e2e:install
 ```
 
 Para executar os E2E:
 
 ```bash
-pnpm --filter @repo/web test:e2e
+pnpm test:e2e
 ```
 
 Para acompanhar o navegador ou usar a interface interativa:
@@ -203,7 +203,7 @@ Para mudança transversal:
 pnpm check
 pnpm format:check
 pnpm build
-pnpm --filter @repo/web test:e2e
+pnpm test:e2e
 ```
 
 No Next.js 16, `next build` não substitui o lint. Execute ambos.

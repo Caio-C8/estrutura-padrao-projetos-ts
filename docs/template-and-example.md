@@ -61,7 +61,7 @@ Uma tag publicada é um snapshot fixo. Para atualizar o exemplo:
 2. aplique as mudanças relevantes da `main` em commits autocontidos ou adapte-as
    manualmente quando estiverem misturadas à remoção do domínio;
 3. adapte Produto e Avaliação e execute `pnpm check`, `pnpm format:check`,
-   `pnpm build` e `pnpm --filter @repo/web test:e2e`;
+   `pnpm build` e `pnpm test:e2e`;
 4. valide as integrações com banco e Compose afetadas pela atualização;
 5. publique uma **nova tag anotada** e confirme seu commit no remoto.
 
