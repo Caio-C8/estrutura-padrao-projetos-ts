@@ -29,7 +29,7 @@ confirmação do usuário. O roadmap de CI/CD mantém seu próprio escopo.
 | STACK-3 | Atualizar NestJS, TypeScript e contratos; adaptar API.                    | STACK-2      | Concluída |
 | STACK-4 | Atualizar Next.js, React e bibliotecas da Web.                            | STACK-3      | Concluída |
 | STACK-5 | Atualizar e validar ferramentas de qualidade e testes.                    | STACK-4      | Concluída |
-| STACK-6 | Tratar vulnerabilidades transitivas remanescentes.                        | STACK-5      | Planejada |
+| STACK-6 | Tratar vulnerabilidades transitivas remanescentes.                        | STACK-5      | Concluída |
 | STACK-7 | Validar integração completa, documentação e preparar nova versão.         | STACK-6      | Planejada |
 
 ## STACK-1 - Escopo autorizado
@@ -258,6 +258,73 @@ validar a combinação com o Node.js 26.15.1.
   0/0/1/0. O alerta restante de produção é `source-map-js` via Prisma.
   Na STACK-6, revisar também `glob` e `minimatch` via `test-exclude`
   no Jest e as demais transitivas. Evitar overrides fora das faixas aceitas.
+
+## STACK-6 - Vulnerabilidades transitivas
+
+- A [vulnerabilidade de produção no source-map-js](https://github.com/advisories/GHSA-68fv-2mgg-jv7q)
+  exigia a versão `1.2.2` ou superior. O pnpm resolveu `1.3.0` para
+  `magicast@0.5.5` dentro da faixa `^1.2.1`. A versão `1.2.1` saiu do
+  lockfile. A cadeia via `c12` e a cadeia via `@prisma/compute-sdk` usam
+  a mesma resolução.
+- `glob` `10.5.0`, `13.0.7` e `14.0.9` passaram para `15.0.20`
+  nos consumidores do Jest, `test-exclude` e `@vercel/nft`.
+  `minimatch` `9.0.9`, `10.2.6` e `11.0.10` deram lugar a `11.0.31`.
+  O Nest CLI fixa `11.0.10`. Os overrides são específicos para cada
+  consumidor e versão, pois as faixas anteriores excluíam as correções.
+- `tar` `7.5.24` → `8.2.3` na cadeia Prisma CLI → `@prisma/compute-sdk`
+  → `@vercel/nft` → `@mapbox/node-pre-gyp`. A versão estável `2.0.3`
+  do último pacote exige `tar` `^7.4.0`. O
+  [patch local](../../../patches/@mapbox__node-pre-gyp@2.0.3.patch)
+  adapta a criação e a extração de arquivos à
+  [API do tar 8](https://github.com/isaacs/node-tar/blob/v8.2.3/README.md#migration-from-version-7).
+  A extração aguarda a escrita dos arquivos antes de informar sucesso.
+- Ao atualizar esses consumidores, revisar as resoluções e o patch conforme
+  o [guia de CI](../../ci-cd/ci.md#auditoria-de-dependências). O CI remoto
+  permanece pendente.
+
+### Validações realizadas
+
+- Auditorias de 31/12/2026. O workspace passou de 45 para zero alertas
+  conhecidos e `pnpm audit --prod` passou de um para zero. A auditoria
+  completa inclui as dependências do CLI usado na imagem de migrations.
+- Instalação congelada com verificação estrita, `pnpm check`, `pnpm build`
+  e 86 testes do projeto aprovados. A API passou também nos 37 testes
+  com cobertura. Os contratos gerados pelo Prisma coincidiram com os
+  artefatos versionados.
+- Verificações específicas de `test-exclude` síncrono e assíncrono,
+  padrões do Nest CLI e rastreamento de arquivos dinâmicos por
+  `@vercel/nft`. No `node-pre-gyp`, a criação do arquivo e a extração
+  por arquivo local, HTTP e S3 simulado preservaram o conteúdo. Arquivos
+  inválidos foram rejeitados pela extração local e por HTTP.
+
+- Os seis testes Playwright passaram. A imagem Docker de migrations
+  contém apenas as versões corrigidas dos quatro pacotes. Os testes de
+  arquivos do `node-pre-gyp` passaram no Windows e no Linux da imagem.
+- Em PostgreSQL 19.0 descartável, o dry-run identificou a migration
+  inicial. A aplicação e a verificação de assinatura e schema passaram.
+  A reaplicação e o dry-run final confirmaram que não havia operações
+  pendentes. O banco usou armazenamento temporário em memória. Os
+  containers e a rede de teste foram removidos.
+
+### Revisão da STACK-6 - Testes da API
+
+A API migrou de Jest e `ts-jest` para Vitest `5.1.2`, com
+`@vitest/coverage-v8` `5.1.2`, `unplugin-swc` `2.0.0` e `@swc/core`
+`1.16.32`. Os testes HTTP continuam usando Supertest. Os testes unitários
+usam `vi` para mocks e spies. O SWC usa os metadados de decorators do
+TypeScript e os testes de integração confirmam a injeção do NestJS.
+
+A migração eliminou os cinco overrides de `@jest/reporters`,
+`jest-config`, `jest-runtime` e `test-exclude`. Permanecem os três
+overrides de `@nestjs/cli`, `@vercel/nft` e `@mapbox/node-pre-gyp`, além
+do patch local. O pnpm usa o binário pré-compilado do SWC com o script
+de instalação bloqueado. A regra do `@parcel/watcher` saiu junto com o Jest.
+
+A instalação congelada com peers estritos, `pnpm check`, `pnpm build`
+e os seis testes Playwright passaram. O Vitest executou os mesmos 37
+testes da API, inclusive seis testes HTTP. A cobertura de linhas com
+V8 foi de 83,5%. O lockfile ficou sem Jest e `test-exclude`. Tanto
+`pnpm audit` quanto `pnpm audit --prod` retornaram zero alertas.
 
 ## Critérios de conclusão
 

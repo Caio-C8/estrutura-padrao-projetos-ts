@@ -2,6 +2,7 @@ import type { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { RespostaErroSchema } from "@repo/contracts";
 import request from "supertest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import * as z from "zod";
 import { AppModule } from "../src/app.module";
 import { configurarCors } from "../src/configurar-cors";

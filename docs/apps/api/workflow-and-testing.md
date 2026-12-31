@@ -48,9 +48,13 @@ e aplicar as migrations.
 
 ## Estratégia de testes
 
-Na API, o Jest 30 executa os testes TypeScript com `ts-jest` e os testes
-HTTP com Supertest. Use `pnpm --filter @repo/api test` para carregar o NestJS
-12 em ESM. O script ativa `--experimental-vm-modules` no processo do Jest.
+A API usa Vitest 5 com imports explícitos de `vitest` e Supertest para HTTP.
+O [vitest.config.mts](../../../apps/api/vitest.config.mts) inclui arquivos
+`*.spec.ts` e `*.e2e-spec.ts` e carrega `test/setup-environment.ts` antes
+de cada arquivo. O plugin `unplugin-swc` lê as opções de decorators e de
+emissão de metadados do TypeScript usadas pelo NestJS. Use `vi.fn` e
+`vi.spyOn` para simular dependências. A configuração restaura os spies
+entre testes.
 
 | Alvo         | Verificação principal                                      |
 | ------------ | ---------------------------------------------------------- |
@@ -85,9 +89,13 @@ pnpm --filter @repo/database db:generate
 pnpm --filter @repo/api lint
 pnpm --filter @repo/api typecheck
 pnpm --filter @repo/api test
+pnpm --filter @repo/api test --coverage
 pnpm --filter @repo/api build
 pnpm format:check
 ```
+
+A cobertura usa V8 e considera o código de `src`, exceto `main.ts` e os
+arquivos de teste. O relatório fica em `apps/api/coverage`.
 
 Execute `db:generate` apenas quando o schema ou a geração do client exigir. Para
 uma mudança localizada, comece pelos comandos do package afetado; antes de

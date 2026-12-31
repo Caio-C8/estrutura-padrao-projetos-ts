@@ -71,6 +71,22 @@ O CI não valida ainda a inicialização da stack Docker, as migrations em um
 banco real, backup/restauração integrada ou scanners de segurança. Não confunda
 health checks e testes sem banco com essas verificações.
 
+## Auditoria de dependências
+
+Execute `pnpm audit` para o workspace e `pnpm audit --prod` para as
+dependências de produção. A imagem de migrations inclui o Prisma CLI e suas
+dependências de desenvolvimento. A auditoria completa cobre essa cadeia.
+
+O pnpm aplica o patch de `@mapbox/node-pre-gyp@2.0.3` durante a instalação.
+Ele adapta a criação e a extração de arquivos ao `tar` 8, que usa Promises
+e recebe o stream na opção `input`. Mantenha o arquivo em `patches/` junto
+com `pnpm-workspace.yaml` e `pnpm-lock.yaml` na revisão e no contexto Docker.
+
+Ao atualizar os consumidores das versões fixadas em `overrides`, confira as
+faixas declaradas. Quando a cadeia do Prisma dispensar o patch, remova-o
+junto com o override de `tar`. Regenere o lockfile pelo pnpm e repita as
+duas auditorias, a instalação congelada, os testes e o build de migrations.
+
 ## Referências oficiais
 
 - [GitHub Actions: segurança](https://docs.github.com/en/actions/reference/security/secure-use)
@@ -78,6 +94,9 @@ health checks e testes sem banco com essas verificações.
 - [actionlint](https://github.com/rhysd/actionlint/releases/tag/v1.7.12)
 - [Turborepo: tarefas](https://turborepo.dev/docs/crafting-your-repository/configuring-tasks)
 - [Playwright: web server](https://playwright.dev/docs/test-webserver)
+- [pnpm: overrides](https://pnpm.io/settings#overrides)
+- [pnpm: patch](https://pnpm.io/cli/patch)
+- [tar: migração da versão 7](https://github.com/isaacs/node-tar/blob/v8.2.3/README.md#migration-from-version-7)
 - [pnpm: instalação](https://pnpm.io/installation)
 - [pnpm: action-setup](https://github.com/pnpm/action-setup)
 - [Next.js: output standalone](https://nextjs.org/docs/app/api-reference/config/next-config-js/output)

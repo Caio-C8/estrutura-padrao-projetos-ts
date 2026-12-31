@@ -7,8 +7,14 @@ injectWorkspacePackages: true
 preferWorkspacePackages: true
 sharedWorkspaceLockfile: true
 
+# Remover cada resolução quando o pacote consumidor adotar a versão corrigida.
+overrides:
+  "@nestjs/cli@12.1.0>minimatch": 11.0.31
+  "@vercel/nft@1.11.18>glob": 15.0.20
+  "@mapbox/node-pre-gyp@2.0.3>tar": 8.2.3
+
 allowBuilds:
-  "@parcel/watcher": false
+  "@swc/core": false
   esbuild: true
   sharp: true
   unrs-resolver: true
@@ -18,3 +24,5 @@ permissions:
     skills: false
   prisma:
     skills: false
+patchedDependencies:
+  "@mapbox/node-pre-gyp@2.0.3": patches/@mapbox__node-pre-gyp@2.0.3.patch

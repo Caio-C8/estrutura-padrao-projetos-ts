@@ -39,7 +39,7 @@ No estado atual:
   `apps/api/rspack.config.js` inclui os pacotes internos `@repo/*` no bundle
   e mantém as dependências externas disponíveis em `node_modules`;
 - o bundle CommonJS carrega os módulos ESM do NestJS pelo Node.js 26.
-  O script de testes ativa `--experimental-vm-modules` apenas no Jest;
+  Nos testes, Vitest e SWC preservam os metadados dos decorators do NestJS;
 - `ZodValidationPipe` e `ZodSerializerInterceptor` estão registrados
   globalmente;
 - o filtro de exceções produz o formato definido por `RespostaErroSchema`;
