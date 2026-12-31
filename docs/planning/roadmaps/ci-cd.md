@@ -18,15 +18,15 @@ de projetos derivados. As próximas fases são iniciadas após confirmação do 
 
 ## Entregas
 
-| ID      | Entrega                                                                   | Dependências | Status                                                       |
-| ------- | ------------------------------------------------------------------------- | ------------ | ------------------------------------------------------------ |
-| CI-CD-1 | Consolidar checks, actionlint, concorrência, versões e CI Gate.           | Nenhuma      | Concluída                                                    |
-| CI-CD-2 | Gitleaks, auditoria, Dependabot, segurança periódica e proteção da main.  | CI-CD-1      | Implementada; bloqueio pendente de correção das dependências |
-| CI-CD-3 | Compose de CI, PostgreSQL isolado, migrations, integração, smoke e Trivy. | CI-CD-2      | Planejada                                                    |
-| CI-CD-4 | Testar recuperação real e preservar relatórios e evidências de testes.    | CI-CD-3      | Planejada                                                    |
-| CI-CD-5 | Preparar build independente do ambiente, release e publicação no GHCR.    | CI-CD-4      | Planejada                                                    |
-| CI-CD-6 | Preparar promoção de imagens, deploy, smoke pós-deploy e rollback.        | CI-CD-5      | Planejada                                                    |
-| CI-CD-7 | Avaliar SAST, SBOM, provenance, reutilização e otimizações mensuráveis.   | CI-CD-6      | Planejada                                                    |
+| ID      | Entrega                                                                   | Dependências | Status                                       |
+| ------- | ------------------------------------------------------------------------- | ------------ | -------------------------------------------- |
+| CI-CD-1 | Consolidar checks, actionlint, concorrência, versões e CI Gate.           | Nenhuma      | Concluída                                    |
+| CI-CD-2 | Gitleaks, auditoria, Dependabot, segurança periódica e proteção da main.  | CI-CD-1      | Implementada, aguardando validação no GitHub |
+| CI-CD-3 | Compose de CI, PostgreSQL isolado, migrations, integração, smoke e Trivy. | CI-CD-2      | Planejada                                    |
+| CI-CD-4 | Testar recuperação real e preservar relatórios e evidências de testes.    | CI-CD-3      | Planejada                                    |
+| CI-CD-5 | Preparar build independente do ambiente, release e publicação no GHCR.    | CI-CD-4      | Planejada                                    |
+| CI-CD-6 | Preparar promoção de imagens, deploy, smoke pós-deploy e rollback.        | CI-CD-5      | Planejada                                    |
+| CI-CD-7 | Avaliar SAST, SBOM, provenance, reutilização e otimizações mensuráveis.   | CI-CD-6      | Planejada                                    |
 
 ## CI-CD-1 — resultado e próximo passo
 
@@ -40,7 +40,7 @@ de projetos derivados. As próximas fases são iniciadas após confirmação do 
   localmente com Node 24.19.0 e pnpm 11.19.0.
 - O workflow no GitHub Actions passou na execução #37, após o merge do PR #1.
 
-## CI-CD-2 - resultado e pendências
+## CI-CD-2 — resultado e pendências
 
 - Gitleaks 8.30.1 com checksum fixado; `secrets` e `dependencies` são jobs
   independentes no CI, ambos obrigatórios no `ci-gate`. Workflow `Security`
@@ -49,19 +49,19 @@ de projetos derivados. As próximas fases são iniciadas após confirmação do 
   Gitleaks não encontrou segredos em 80 commits alcançáveis pela `main` e
   em 82 commits nas refs locais; em um Git descartável, detectou o segredo
   sintético removido em commit posterior.
-- A auditoria foi executada também em uma cópia sem `node_modules`, com
-  instalação automática desabilitada. Em 30/12/2026 retornou 125 advisories:
-  7 baixos, 60 moderados, 48 altos e 10 críticos. O código de saída 1 é esperado
-  nesse cenário. Por decisão do usuário, o bloqueio de altos/críticos será
-  mantido, sem exceções, e a remediação será uma entrega separada.
-- A proteção atual da `main` já exige PR, assinatura, histórico linear,
-  resolução de conversas e bloqueia exclusão/force push; a lista de status
-  checks obrigatórios estava vazia na consulta. Falta selecionar `ci-gate`
-  no ruleset e confirmar as opções administrativas do Dependabot.
-- Antes de concluir a fase 2, corrigir os achados bloqueantes, validar o
-  workflow no PR, conferir o primeiro ciclo do Dependabot e o workflow
-  periódico/manual após o merge. Nenhuma atualização de dependência ou
-  configuração administrativa foi aplicada nesta entrega.
+- Em 30/12/2026, a auditoria identificou 125 vulnerabilidades, das quais 48
+  altas e 10 críticas. A [modernização da stack](./modernizacao-stack.md)
+  corrigiu os achados no PR #3, mesclado na `main` em `24f6e05`. A correção
+  incluiu atualizações, três overrides e o patch de `@mapbox/node-pre-gyp`.
+- Após o rebase em `956f1a6`, com Node.js 26.15.1 e pnpm 12.31.0, as
+  auditorias completa, de produção e bloqueante retornaram zero achados
+  em cópia limpa sem `node_modules`. O bloqueio de altos e críticos
+  continua valendo para todo o workspace, sem exceções.
+- O ruleset ativo da `main` exige `ci-gate`, PR, assinatura, histórico linear
+  e resolução de conversas. Também bloqueia exclusão e force push.
+- Pendências da fase 2: validar o CI no PR e, após o merge, conferir o
+  primeiro ciclo do Dependabot, as opções administrativas de segurança
+  e a execução do workflow `Security` semanal ou manual.
 
 ## Critérios de conclusão
 

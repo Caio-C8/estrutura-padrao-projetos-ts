@@ -45,16 +45,12 @@ entrega, mas devem ser revisadas com `pnpm audit` e os alertas do Dependabot.
 O comando não altera o lockfile nem executa `audit --fix` automaticamente.
 
 Nos workflows, `pnpm --config.verifyDepsBeforeRun=false run audit:dependencies`
-evita a instalação automática que o pnpm 11 pode disparar ao executar scripts.
+evita a instalação automática que o pnpm 12 pode disparar ao executar scripts.
 O job não precisa de `node_modules` nem de executar scripts das dependências.
 
-Priorize correções upstream, atualizações compatíveis e a validação do projeto.
-Não ignore advisories sem avaliação. Uma exceção no `audit.ignore` do
-`pnpm-workspace.yaml`, quando indispensável, deve apontar somente para o GHSA
-específico e ser acompanhada de justificativa, impacto, responsável e data de
-revisão/expiração, em um registro versionado. A revisão e remoção da exceção
-são responsabilidades do projeto; a expiração não é automatizada nesta base.
-Não há exceções configuradas por padrão.
+Corrija os achados com atualizações compatíveis e valide o projeto. A política
+da base exige a correção de vulnerabilidades altas e críticas antes do merge,
+inclusive nas dependências de desenvolvimento, sem exceções em `audit.ignore`.
 
 ## Verificações periódicas
 
@@ -92,8 +88,9 @@ conforme a interface) se o dependency graph, Dependabot alerts e security
 updates estão habilitados. As configurações disponíveis dependem do tipo e
 plano do repositório. O arquivo versionado configura os version updates, mas
 não substitui essas opções. Após o merge, confira os primeiros logs de
-atualização, inclusive a compatibilidade do updater com a versão de pnpm e
-o formato do lockfile deste workspace.
+atualização, inclusive a leitura dos dois documentos do `pnpm-lock.yaml` e
+a preservação dos overrides e do patch. O GitHub lista o pnpm 12 no
+[ecossistema npm do Dependabot](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference).
 
 ## Proteção da branch principal
 
@@ -124,6 +121,6 @@ repositório e não são provisionadas pelos workflows desta base.
 
 - [Gitleaks 8.30.1](https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1)
 - [Gitleaks: comandos e tratamento de achados](https://github.com/gitleaks/gitleaks)
-- [pnpm 11: auditoria](https://pnpm.io/11.x/cli/audit)
+- [pnpm 12: auditoria](https://pnpm.io/cli/audit)
 - [Dependabot: opções](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference)
 - [GitHub: regras de rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets)
